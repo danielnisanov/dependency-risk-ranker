@@ -7,12 +7,22 @@ Newest last.
 - Save a baseline snapshot instead of recomputing it on every run.
   Why: results stay deterministic over time. Proposed by: me.
 - Also freeze the 40 packages' data and the reference date.
-  Why: otherwise scores still change over time. Proposed by: me.
+  Why: otherwise scores still change over time. Proposed by: AI, approved by me.
 - `fetch` saves a dated snapshot and never overwrites an old one. `score` runs offline from a chosen snapshot.
-- Target is Python 3.12 on Linux; x86_64 and glibc are assumed. The local machine's environment is never used.
-- Dependencies whose markers do not match the target, and optional extras, are skipped.
-- `requirements.txt` is copied verbatim from the assignment. It is input data and is never installed.
-- No scheduler. Monthly refresh is only mentioned in the README.
+  Why: old scores stay reproducible. Proposed by: AI, approved by me.
+- The model accounts for the target, Python 3.12 on Linux.
+  Why: the assignment specifies it. Raised by: me.
+- Assume x86_64 and glibc, and ignore the local machine's environment.
+  Why: the assignment does not specify architecture or libc, and my machine runs Windows.
+  Proposed by: AI, approved by me.
+- Skip dependencies whose markers do not match the target, and optional extras.
+  Why: pip would not install them on our target. Proposed by: AI, approved by me.
+- Copy `requirements.txt` verbatim from the assignment and never install it.
+  Why: it is the input, not the tool's dependencies. Proposed by: AI, approved by me.
+- Refresh the data periodically (weekly or monthly). Proposed by: me.
+- Refresh monthly, with no scheduler; only mentioned in the README.
+  Why: the baseline changes slowly and the assignment does not ask for a scheduler.
+  Proposed by: AI, approved by me.
 
 ## Open questions
 - Which version of each package is assessed: the latest, or the lowest the specifier allows?
