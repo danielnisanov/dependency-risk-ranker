@@ -1,0 +1,10 @@
+{
+  "target_environment": {
+    "python_implementation": "CPython",
+    "python_version": "3.12.0",
+    "operating_system": "linux",
+    "architecture": "x86_64",
+    "libc": "glibc",
+    "libc_version": "2.28"
+  }
+}

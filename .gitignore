@@ -25,3 +25,9 @@ htmlcov/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Data collection: raw responses, checkpoints and exploration files stay local
+.cache/
+spike_report/
+# Only the submission snapshot is committed (un-ignored explicitly at submission)
+snapshots/*

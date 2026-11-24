@@ -1,30 +1,39 @@
 # Dependency Risk Ranker
 
-Ranks the 40 packages in `requirements.txt` by risk, relative to the top 5,000 PyPI packages,
-and recommends an action for the 10 riskiest.
+Ranks the 40 packages in `requirements.txt` by risk, relative to the top 5,000 PyPI packages, and
+recommends an action for the 10 riskiest.
 
-**Status:** project skeleton. No code yet.
+**Status:** signal extraction is implemented. Fetching, scoring and recommendations are not.
 
-## Target environment
-Python 3.12 on Linux (assumed x86_64, glibc).
+## Assignment requirements
+- Package data only from `https://pypi.org/pypi/<name>/json`. No API key, no scraping.
+- Baseline: the first 5,000 packages of https://hugovk.github.io/top-pypi-packages/. Scores are relative
+  to it, without hand-picked absolute thresholds.
+- Deterministic (same input, same score) and explainable per package.
+- Output: all 40 ranked, with a score and the signals behind it, and one concrete recommendation for each
+  of the top 10 (upgrade, pin, replace with X, do nothing).
+- The service runs on Python 3.12 on Linux. `requirements.txt` is input data. **Do not install it.**
 
-`requirements.txt` is input data for the tool. **Do not install it.**
+## Workflow
+1. `fetch` (planned) downloads the data and saves a dated snapshot. Existing snapshots are never overwritten.
+2. `score` (planned) runs offline on a chosen snapshot. The same `requirements.txt`, snapshot,
+   configuration and model version always give the same result.
 
-## Data sources
-- Package metadata: `https://pypi.org/pypi/<name>/json`
-- Baseline: first 5,000 packages from https://hugovk.github.io/top-pypi-packages/
+Refresh is manual, for example monthly. The target environment is defined in `config/target.json`.
 
-## Planned workflow
-1. `fetch` downloads the data and saves a dated snapshot. Existing snapshots are never overwritten.
-2. `score` runs offline on a chosen snapshot. The 40 packages and the baseline share that snapshot
-   and one reference date, so the same requirements.txt and snapshot always give the same scores.
+## Setup and tests
+Requires Python 3.11 or newer.
 
-There is no scheduler. To refresh, run `fetch` again, for example monthly.
+```
+python -m venv .venv
+.venv\Scripts\activate          # Linux or macOS: source .venv/bin/activate
+python -m pip install -e ".[dev]"
+python -m pytest
+```
 
-## Sections to add
-- How to run
-- Risk model and assumptions
-- How the baseline is used
-- Results
+`packaging` is pinned because its version, specifier and wheel-tag rules affect the results. 24.2 is the
+version the exploration spike used, so results can be compared with it.
 
-Decisions are logged in [NOTES.md](NOTES.md).
+## Documents
+- [RISK_MODEL.md](RISK_MODEL.md): definitions, assumptions and limits of the model
+- [NOTES.md](NOTES.md): decisions, open questions and AI use
