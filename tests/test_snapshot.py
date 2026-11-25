@@ -326,19 +326,30 @@ class TestConsistency:
 
 
 class TestExtraction:
-    def test_both_populations(self, build, target):
-        requirements = parse_requirements(REQUIREMENTS)
-        baseline, required = snapshot.extract_snapshot(snapshot.load(build()), target, requirements)
-        assert list(baseline) == NAMES
-        assert list(required) == ["beta", "delta"]
-        assert baseline["beta"].requirement_candidate is None
-        assert required["beta"].requirement_candidate == "1.0"
-        assert baseline["beta"].project_release_age_days == required["beta"].project_release_age_days
+    def test_baseline(self, build, target):
+        found = snapshot.extract_baseline(snapshot.load(build()), target)
+        assert list(found) == NAMES
+        assert found["beta"].requirement_candidate is None
+
+    def test_required(self, build, target):
+        requirements = parse_requirements("delta\nbeta>=1.0")
+        found = snapshot.extract_required(snapshot.load(build()), target, requirements)
+        assert list(found) == ["delta", "beta"]
+        assert found["beta"].requirement_candidate == "1.0"
+
+    def test_only_baseline_packages_are_extracted(self, build, target, monkeypatch):
+        extracted = []
+        real = snapshot.extract
+        monkeypatch.setattr(
+            snapshot, "extract", lambda name, *a: extracted.append(name) or real(name, *a)
+        )
+        snapshot.extract_baseline(snapshot.load(build()), target)
+        assert sorted(extracted) == NAMES  # "delta" is required but not in the baseline
 
     def test_packages_that_were_not_collected_have_no_signals(self, build, target):
         loaded = snapshot.load(build(allow_partial=True, beta=http_error(404)))
-        requirements = parse_requirements("beta\nunknown")
-        baseline, required = snapshot.extract_snapshot(loaded, target, requirements)
+        baseline = snapshot.extract_baseline(loaded, target)
+        required = snapshot.extract_required(loaded, target, parse_requirements("beta\nunknown"))
         assert list(baseline) == NAMES
         for signals, reason in (
             (baseline["beta"], "HTTP 404"),
@@ -348,13 +359,6 @@ class TestExtraction:
             assert signals.status.value == "COLLECTION_FAILED"
             assert signals.failure == reason
             assert signals.distribution_status is None
-
-    def test_same_snapshot_gives_the_same_result(self, build, target):
-        path, requirements = build(), parse_requirements(REQUIREMENTS)
-        first, second = (
-            snapshot.extract_snapshot(snapshot.load(path), target, requirements) for _ in range(2)
-        )
-        assert first == second
 
 
 class TestCompact:

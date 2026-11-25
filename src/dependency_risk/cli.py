@@ -1,22 +1,26 @@
-"""Command line. Run `python -m dependency_risk fetch --help`."""
+"""Command line. Run `python -m dependency_risk --help`."""
 
 import argparse
 import sys
 from pathlib import Path
 
-from . import fetch, snapshot
-from .config import ConfigError
+from . import fetch, processing, snapshot
+from .config import ConfigError, load_target
 
 REQUIREMENTS = Path("requirements.txt")
+TARGET = Path("config/target.json")
 CACHE = Path("data/.cache")
-# New snapshots wait here; the active one is in data/prepared/snapshot.
-SNAPSHOTS = CACHE / "staging"
+# The active Prepared Baseline: the snapshot and everything computed from it.
+PREPARED = Path("data/prepared")
+# New snapshots wait here. Replacing the active one comes with the full refresh (planned).
+STAGING = CACHE / "staging"
 EXPECTED_ERRORS = (
     ConfigError,
     fetch.CollectionStopped,
     fetch.FetchError,
     fetch.InvalidResponse,
     fetch.RunError,
+    processing.ProcessedError,
     snapshot.SnapshotError,
     OSError,
 )
@@ -25,7 +29,7 @@ EXPECTED_ERRORS = (
 def main(arguments: list[str] | None = None) -> int:
     args = _parser().parse_args(arguments)
     try:
-        return _fetch(args)
+        return args.run(args)
     except EXPECTED_ERRORS as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
@@ -36,9 +40,10 @@ def main(arguments: list[str] | None = None) -> int:
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="dependency_risk")
-    command = parser.add_subparsers(dest="command", required=True).add_parser(
-        "fetch", help="collect PyPI metadata and save a snapshot"
-    )
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    command = commands.add_parser("fetch", help="collect PyPI metadata and save a snapshot")
+    command.set_defaults(run=_fetch)
     command.add_argument(
         "--packages", help="trial run on these comma-separated packages; kept in data/.cache/trials"
     )
@@ -50,13 +55,29 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="save what was collected, also from a stopped run; requests nothing",
     )
+
+    command = commands.add_parser("process", help="compute the signals of the active baseline")
+    command.set_defaults(run=_process)
     return parser
+
+
+def _process(args: argparse.Namespace) -> int:
+    target = load_target(TARGET)
+    data = snapshot.load(PREPARED / "snapshot")
+    manifest = data.manifest
+    coverage = manifest["coverage"]["baseline"]
+    print(
+        f"snapshot {manifest['snapshot_id']} ({manifest['status']}): "
+        f"{coverage['collected']} of {coverage['requested']} baseline packages"
+    )
+    processing.process_baseline(data, target, PREPARED / "processed")
+    return 0
 
 
 def _fetch(args: argparse.Namespace) -> int:
     packages = args.packages.split(",") if args.packages else None
     if packages is None:
-        work, destination, raw = CACHE / "fetch", SNAPSHOTS, CACHE / "raw"
+        work, destination, raw = CACHE / "fetch", STAGING, CACHE / "raw"
     else:
         work, destination, raw = CACHE / "trial", CACHE / "trials", CACHE / "trials-raw"
 
@@ -74,6 +95,8 @@ def _fetch(args: argparse.Namespace) -> int:
             return 1
     path = snapshot.finalize(work, destination, raw, allow_partial=args.finalize_partial)
     print(f"saved {path}")
+    if packages is None:
+        print(f"It is not active. The active baseline in {PREPARED} is unchanged.")
     return 0
 
 

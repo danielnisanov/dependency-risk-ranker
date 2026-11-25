@@ -2,12 +2,14 @@ import gzip
 import io
 import json
 import os
+import shutil
 import sys
 import threading
 from datetime import datetime, timedelta
 from email.message import Message
 from email.utils import format_datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.error import HTTPError
 
 import pytest
@@ -17,6 +19,7 @@ from dependency_risk import cli, fetch
 from dependency_risk.fetch import Client, CollectionStopped, FetchError, InvalidResponse, RunError
 
 NAMES = ["alpha", "beta", "gamma"]
+ROOT = Path(__file__).parent.parent
 
 
 def http_error(code, retry_after=None):
@@ -542,6 +545,14 @@ class TestCommandLine:
         assert command("--finalize-partial") == 0
         assert len(list((tmp_path / "data" / ".cache" / "staging").iterdir())) == 1
 
+    def test_the_active_baseline_is_not_changed(self, command, tmp_path):
+        active = tmp_path / "data" / "prepared" / "snapshot" / "manifest.json"
+        active.parent.mkdir(parents=True)
+        active.write_text("active")
+        assert command() == 0
+        assert [p.name for p in active.parent.iterdir()] == ["manifest.json"]
+        assert active.read_text() == "active"
+
     def test_trials_are_kept_apart(self, command, tmp_path):
         assert command("--packages", "beta,gamma") == 0
         assert not (tmp_path / "data" / ".cache" / "staging").exists()
@@ -550,6 +561,14 @@ class TestCommandLine:
     @pytest.mark.parametrize("option", ["--resume", "--finalize-partial"])
     def test_there_must_be_a_run(self, command, option):
         assert command(option) == 1
+
+
+class TestProcessCommand:
+    def test_without_an_active_baseline(self, monkeypatch, tmp_path):
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "config").mkdir()
+        shutil.copy(ROOT / "config" / "target.json", tmp_path / "config")
+        assert cli.main(["process"]) == 1
 
 
 class TestRealHttp:

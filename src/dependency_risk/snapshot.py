@@ -5,7 +5,7 @@ import hashlib
 import json
 import os
 import shutil
-from collections.abc import Collection, Iterator
+from collections.abc import Callable, Collection, Iterable, Iterator
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -112,29 +112,41 @@ def load(path: Path) -> Snapshot:
     return Snapshot(path, manifest, tuple(names))
 
 
-def extract_snapshot(
-    snapshot: Snapshot, target: Target, requirements: dict[str, Requirement]
-) -> tuple[dict[str, PackageSignals], dict[str, PackageSignals]]:
-    """Signals of the baseline and of the required packages. Nothing is made up for a package
-    that was not collected."""
-    baseline, required = {}, {}
-
-    def run(name: str, metadata: dict, specifier: SpecifierSet | None) -> PackageSignals:
-        return extract(name, metadata, target, snapshot.reference_time, specifier)
-
+def extract_baseline(
+    snapshot: Snapshot, target: Target, report: Callable[[str], object] = print
+) -> dict[str, PackageSignals]:
+    """Signals of every baseline package, by rank. They do not depend on any requirement."""
+    wanted = set(snapshot.baseline)
+    found = {}
     for name, metadata in snapshot.packages():
-        baseline[name] = run(name, metadata, None)
+        if name in wanted:
+            found[name] = extract(name, metadata, target, snapshot.reference_time)
+            if len(found) % 500 == 0:
+                report(f"{len(found)} of {len(wanted)} extracted")
+    return _in_order(snapshot, snapshot.baseline, found)
+
+
+def extract_required(
+    snapshot: Snapshot, target: Target, requirements: dict[str, Requirement]
+) -> dict[str, PackageSignals]:
+    """Signals of the required packages, for the versions their requirements allow."""
+    found = {}
+    for name, metadata in snapshot.packages():
         if name in requirements:
-            required[name] = run(name, metadata, requirements[name].specifier)
-    for wanted, found in ((snapshot.baseline, baseline), (requirements, required)):
-        for name in wanted:
-            if name not in found:
-                reason = snapshot.absent.get(name, "not in the snapshot")
-                found[name] = collection_failed(name, reason)
-    return (
-        {name: baseline[name] for name in snapshot.baseline},
-        {name: required[name] for name in requirements},
-    )
+            specifier = requirements[name].specifier
+            found[name] = extract(name, metadata, target, snapshot.reference_time, specifier)
+    return _in_order(snapshot, requirements, found)
+
+
+def _in_order(
+    snapshot: Snapshot, names: Iterable[str], found: dict[str, PackageSignals]
+) -> dict[str, PackageSignals]:
+    """Nothing is made up for a package that was not collected."""
+    absent = snapshot.absent
+    return {
+        name: found.get(name) or collection_failed(name, absent.get(name, "not in the snapshot"))
+        for name in names
+    }
 
 
 def compact(response: dict) -> dict:

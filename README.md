@@ -3,7 +3,7 @@
 Ranks the 40 packages in `requirements.txt` by risk, relative to the top 5,000 PyPI packages, and
 recommends an action for the 10 riskiest.
 
-**Status:** fetching, snapshots and signal extraction are implemented. Scoring and recommendations are not.
+**Status:** fetching, snapshots and baseline signals are implemented. Scoring and recommendations are not.
 
 ## Assignment requirements
 - Package data only from `https://pypi.org/pypi/<name>/json`. No API key, no scraping.
@@ -15,9 +15,14 @@ recommends an action for the 10 riskiest.
 - The service runs on Python 3.12 on Linux. `requirements.txt` is input data. **Do not install it.**
 
 ## Workflow
-1. `fetch` downloads the data and saves a dated snapshot. Existing snapshots are never overwritten.
-2. `score` (planned) runs offline on a chosen snapshot. The same `requirements.txt`, snapshot,
-   configuration and model version always give the same result.
+The tool works on one active **Prepared Baseline** in `data/prepared/`: a snapshot of the PyPI metadata and
+everything computed from it.
+
+1. `fetch` downloads the data and saves a new snapshot in `data/.cache/staging/`. The active baseline is not
+   changed. Replacing it as a whole, after validation, comes with the full refresh (planned).
+2. `process` computes the signals of the active baseline's 5,000 packages once and saves them. Offline.
+3. `score` (planned) runs offline. The same `requirements.txt`, baseline, configuration and model version
+   always give the same result.
 
 Refresh is manual, for example monthly. The target environment is defined in `config/target.json`.
 
@@ -64,10 +69,30 @@ python -m dependency_risk fetch --packages six,flask # trial run, kept in data/.
   out and reported. A snapshot is `COMPLETE` only if every package is there; otherwise it is `PARTIAL`, and lists
   failed packages and packages that were never attempted separately. If moving the raw data fails,
   `--finalize-partial` repeats only that.
-- **Snapshot** (`data/prepared/snapshot/` when active; new ones wait in `data/.cache/staging/<id>/`): `manifest.json` (times, sources, coverage, failures, checksums),
+- **Snapshot** (`data/prepared/snapshot/` when active): `manifest.json` (times, sources, coverage, failures, checksums),
   `baseline.json` (the ordered package list) and `packages.jsonl.gz` (selected fields exactly as PyPI returned
   them). Signals are computed from it when needed and are not stored.
 - **Raw responses** stay in `data/.cache/raw/<id>/`, outside Git.
+
+## Processing
+```
+python -m dependency_risk process                # about one minute
+```
+
+Saves `data/prepared/processed/baseline_signals.json`. The file records the snapshot, the target environment,
+a checksum of the extraction code and the `packaging` version. If they all still match, nothing is computed
+again; otherwise the file is replaced. It does not depend on `requirements.txt`.
+
+`run_info.json` next to it records when and how long the last computation took. It is shown only if it
+belongs to the saved signals, and it never affects them.
+
+## Data
+| Path | Content | In Git |
+|---|---|---|
+| `data/prepared/snapshot/` | The active snapshot | Yes |
+| `data/prepared/processed/` | Signals and run info of the active snapshot; statistics later | Not yet |
+| `data/results/` | Results per project (planned) | Not decided |
+| `data/.cache/` | Raw responses, open and staged runs, trials, research archive | No |
 
 ## Documents
 - [RISK_MODEL.md](RISK_MODEL.md): definitions, assumptions and limits of the model

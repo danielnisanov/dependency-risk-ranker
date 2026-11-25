@@ -97,17 +97,38 @@ recent release", which we read as `info.version`. Records sharing an id or alias
 | Wheel filename | n/a | Not usable, reported. May make a candidate uncertain. |
 | `vulnerabilities`, `info.version` | Vulnerability status `UNKNOWN`, reported | Malformed records are skipped and reported. Status as in section 5. |
 
-## 8. Evidence so far
+## 8. Signals considered and rejected
 
-Exploration spike: the 40 packages and a systematic 250-package sample. Not the full baseline.
+From the exploration spike (40 packages and a systematic sample of 250, 247 of them analysed).
 
+| Signal | Why it is not used |
+|---|---|
+| Candidate age, latest stable age | Nearly the same as Project Release Age in the sample (Spearman 0.99 or more where measured). Candidate age also contains the lag. |
+| Release frequency | The direction of risk is unclear, and nightly or automated releases dominate it |
+| Decline in activity | Needs a hand-picked window, is missing for 52 of 247, and overlaps age (Spearman -0.72) |
+| Recent yanked ratio | No yank date exists, and it is missing for dormant packages |
+| Major versions per year | Depends on the numbering policy. `cryptography` is at version 50. |
+| Direct dependency count | A count says nothing about quality. `requires_dist` is null for 25% of the sample. |
+| Owner count | Every zero belonged to an organization (`flask`, `click`, `jinja2`) |
+| Development status, Python classifiers | Declarations that go stale. `pycrypto` is "Production/Stable", and `flask` lists no 3.12. |
+| Open version requirement | All 40 packages have no upper bound, and the baseline has no requirements. Used for recommendations only. |
+
+## 9. Evidence so far
+
+Snapshot `20261125T141721Z`: 4,999 of 5,000 baseline packages and all 40 targets.
+
+- 4,999 packages were extracted. `aaaaaaaaa` was not collected (HTTP 404) and has no signals.
+- Distribution Status: 4,757 wheel, 229 sdist only, 13 without a candidate. The 40 have 37, 3 and 0.
+- Environment Lag is N/A for the 13 packages without a candidate. No other signal is missing for a collected package.
+- No candidate is uncertain. Only `j2cli` has unreadable wheel names, and they do not affect its candidate.
+- Vulnerability status of the baseline: 10 `REPORTED` (`pycrypto` among them), 4,949 `NONE_REPORTED`, 40 `UNKNOWN`:
+  13 packages without a candidate, and 27 whose candidate is older than the described version. Of the 40 targets:
+  1 (`pycrypto`), 37, and 2 (`futures`, `typing`).
 - EC and RC are the same version for all 40 packages. This is an observation, not a rule: any requirement,
   including a lower bound, can exclude EC.
-- LER and EC differ only for `futures` (3.4.0, 3.0.5) and `typing` (3.10.0.0, 3.7.4.3).
-- Distribution Status: the 40 have 37 wheel and 3 sdist only. The sample has 232, 16 and 2 without a candidate.
-- No wheel filename was unreadable.
+- The scored signals of the 40 are identical with and without their requirement.
 
-## 9. Known limits
+## 10. Known limits
 
 - Metadata compatibility does not prove that a package installs or works. `enum34` and `pathlib` look
   compatible because they declare no limit.

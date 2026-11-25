@@ -29,3 +29,6 @@ Thumbs.db
 # Data collection: raw responses, checkpoints and exploration files stay local
 data/.cache/
 spike_report/
+# Processed data stays local until the model is stable (stage 8)
+data/prepared/processed/
+data/results/
