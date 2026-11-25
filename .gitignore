@@ -31,3 +31,4 @@ Thumbs.db
 spike_report/
 # Only the submission snapshot is committed (un-ignored explicitly at submission)
 snapshots/*
+!snapshots/20261125T141721Z/
