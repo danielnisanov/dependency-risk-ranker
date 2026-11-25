@@ -8,8 +8,9 @@ from . import fetch, snapshot
 from .config import ConfigError
 
 REQUIREMENTS = Path("requirements.txt")
-CACHE = Path(".cache")
-SNAPSHOTS = Path("snapshots")
+CACHE = Path("data/.cache")
+# New snapshots wait here; the active one is in data/prepared/snapshot.
+SNAPSHOTS = CACHE / "staging"
 EXPECTED_ERRORS = (
     ConfigError,
     fetch.CollectionStopped,
@@ -39,7 +40,7 @@ def _parser() -> argparse.ArgumentParser:
         "fetch", help="collect PyPI metadata and save a snapshot"
     )
     command.add_argument(
-        "--packages", help="trial run on these comma-separated packages; kept in .cache/trials"
+        "--packages", help="trial run on these comma-separated packages; kept in data/.cache/trials"
     )
     mode = command.add_mutually_exclusive_group()
     mode.add_argument("--resume", action="store_true", help="continue an unfinished run")

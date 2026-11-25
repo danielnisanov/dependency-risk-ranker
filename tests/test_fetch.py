@@ -470,18 +470,18 @@ class TestCommandLine:
 
     def test_complete(self, command, tmp_path):
         assert command() == 0
-        assert len(list((tmp_path / "snapshots").iterdir())) == 1
-        assert not (tmp_path / ".cache" / "fetch").exists()
-        assert len(list((tmp_path / ".cache" / "raw").iterdir())) == 1
+        assert len(list((tmp_path / "data" / ".cache" / "staging").iterdir())) == 1
+        assert not (tmp_path / "data" / ".cache" / "fetch").exists()
+        assert len(list((tmp_path / "data" / ".cache" / "raw").iterdir())) == 1
 
     def test_partial_needs_an_explicit_choice(self, command, web, tmp_path):
         web.set("alpha", http_error(404))
         assert command() == 1
-        assert not (tmp_path / "snapshots").exists()
+        assert not (tmp_path / "data" / ".cache" / "staging").exists()
         assert command() == 1  # a run exists
         assert command("--resume") == 1
         assert command("--finalize-partial") == 0
-        assert len(list((tmp_path / "snapshots").iterdir())) == 1
+        assert len(list((tmp_path / "data" / ".cache" / "staging").iterdir())) == 1
 
     @pytest.fixture
     def open_run(self, command, web):
@@ -503,7 +503,7 @@ class TestCommandLine:
     def test_restart_needs_a_yes(self, open_run, command, monkeypatch, tmp_path, text):
         self.answer(monkeypatch, text)
         assert command("--restart") == 1
-        assert fetch.count_collected(tmp_path / ".cache" / "fetch") == 3
+        assert fetch.count_collected(tmp_path / "data" / ".cache" / "fetch") == 3
 
     def test_restart_without_a_terminal_deletes_nothing(self, open_run, command, tmp_path):
         with open(os.devnull) as nothing:
@@ -512,10 +512,10 @@ class TestCommandLine:
                 assert command("--restart") == 1
             finally:
                 sys.stdin = stdin
-        assert fetch.count_collected(tmp_path / ".cache" / "fetch") == 3
+        assert fetch.count_collected(tmp_path / "data" / ".cache" / "fetch") == 3
 
     def test_restart_respects_the_wait(self, open_run, command, monkeypatch, tmp_path):
-        work = tmp_path / ".cache" / "fetch"
+        work = tmp_path / "data" / ".cache" / "fetch"
         later = (fetch.utc_now() + timedelta(hours=1)).isoformat()
         fetch.write_run(work, {**fetch.read_run(work), "not_before": later})
         self.answer(monkeypatch, "yes")
@@ -523,7 +523,7 @@ class TestCommandLine:
         assert work.exists()
 
     def test_restart_replaces_a_damaged_run(self, open_run, command, monkeypatch, tmp_path):
-        (tmp_path / ".cache" / "fetch" / "run.json").write_text("{")
+        (tmp_path / "data" / ".cache" / "fetch" / "run.json").write_text("{")
         assert command("--resume") == 1
         self.answer(monkeypatch, "yes")
         assert command("--restart") == 0
@@ -540,12 +540,12 @@ class TestCommandLine:
         monkeypatch.setattr(fetch, "utc_now", lambda: later)
         assert command("--resume") == 1
         assert command("--finalize-partial") == 0
-        assert len(list((tmp_path / "snapshots").iterdir())) == 1
+        assert len(list((tmp_path / "data" / ".cache" / "staging").iterdir())) == 1
 
     def test_trials_are_kept_apart(self, command, tmp_path):
         assert command("--packages", "beta,gamma") == 0
-        assert not (tmp_path / "snapshots").exists()
-        assert len(list((tmp_path / ".cache" / "trials").iterdir())) == 1
+        assert not (tmp_path / "data" / ".cache" / "staging").exists()
+        assert len(list((tmp_path / "data" / ".cache" / "trials").iterdir())) == 1
 
     @pytest.mark.parametrize("option", ["--resume", "--finalize-partial"])
     def test_there_must_be_a_run(self, command, option):

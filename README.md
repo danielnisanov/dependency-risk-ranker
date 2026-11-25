@@ -42,7 +42,7 @@ python -m dependency_risk fetch                      # about 5,000 requests
 python -m dependency_risk fetch --resume             # continue, or retry what failed
 python -m dependency_risk fetch --restart            # delete the unfinished run, after confirmation
 python -m dependency_risk fetch --finalize-partial   # save what was collected; requests nothing
-python -m dependency_risk fetch --packages six,flask # trial run, kept in .cache/trials
+python -m dependency_risk fetch --packages six,flask # trial run, kept in data/.cache/trials
 ```
 
 | State | Meaning |
@@ -64,10 +64,10 @@ python -m dependency_risk fetch --packages six,flask # trial run, kept in .cache
   out and reported. A snapshot is `COMPLETE` only if every package is there; otherwise it is `PARTIAL`, and lists
   failed packages and packages that were never attempted separately. If moving the raw data fails,
   `--finalize-partial` repeats only that.
-- **Snapshot** (`snapshots/<id>/`): `manifest.json` (times, sources, coverage, failures, checksums),
+- **Snapshot** (`data/prepared/snapshot/` when active; new ones wait in `data/.cache/staging/<id>/`): `manifest.json` (times, sources, coverage, failures, checksums),
   `baseline.json` (the ordered package list) and `packages.jsonl.gz` (selected fields exactly as PyPI returned
   them). Signals are computed from it when needed and are not stored.
-- **Raw responses** stay in `.cache/raw/<id>/`, outside Git.
+- **Raw responses** stay in `data/.cache/raw/<id>/`, outside Git.
 
 ## Documents
 - [RISK_MODEL.md](RISK_MODEL.md): definitions, assumptions and limits of the model
