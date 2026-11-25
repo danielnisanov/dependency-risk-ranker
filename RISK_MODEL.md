@@ -10,7 +10,8 @@ target environment, based on PyPI metadata. It is not a probability of failure o
 | Term | Definition |
 |---|---|
 | Target | CPython 3.12.0, Linux, x86_64, glibc 2.28. Assumptions beyond "Python 3.12 on Linux", read from `config/target.json`. |
-| Reference time | UTC time at which the fetch finished, stored in the snapshot. Never the time of scoring. |
+| Baseline | The first 5,000 packages of the list by downloads, unique after name normalization. Required packages that are in the list stay in it, and each package is requested once. The list is stored with the snapshot and never updated. |
+| Reference time | UTC time at which the collection ended, never before the last download. Stored in the snapshot. Never the time of scoring. |
 | Release | One logical version. Version strings that are equal under PEP 440 (`3.1.0rc1`, `3.1.0.rc1`) are one release with all their files. Invalid version strings are never merged. |
 | Release date | Earliest upload time among all files of the release |
 | Distribution | A file of type `bdist_wheel` or `sdist`. Other file types are not distributions. |
@@ -53,7 +54,7 @@ Only `OK` packages have signals. A failure is never reported as incompatibility.
 | Status | Meaning |
 |---|---|
 | `OK` | Signals were extracted. `NO_CANDIDATE` is possible only here, including for a package without any files. |
-| `COLLECTION_FAILED` | The metadata could not be downloaded |
+| `COLLECTION_FAILED` | The metadata could not be downloaded, or the package is not in the snapshot. No risk score is made up for it. |
 | `EXTRACTION_FAILED` | A required field is missing or malformed |
 
 ## 5. Critical findings
@@ -114,5 +115,9 @@ Exploration spike: the 40 packages and a systematic 250-package sample. Not the 
 - With target 3.12.0, a package that requires 3.12.1 or newer is excluded.
 - The plain `linux_x86_64` wheel tag states no glibc version, so accepting it does not guarantee glibc 2.28
   compatibility. No such wheel appeared in the spike data.
+- A snapshot can be `PARTIAL`. Its coverage, failures and packages that were never attempted are recorded, without
+  a minimum coverage. Scoring on it will need explicit approval and will show the coverage.
+- Packages are fetched over several minutes, so they are not from exactly the same moment. Each has its own
+  `fetched_at`.
 - An old release may mean a mature package, and a yanked release may show responsible maintenance.
 - PyPI lists the `releases` key as deprecated. The assignment's endpoint still returns it, and we depend on it.

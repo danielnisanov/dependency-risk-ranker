@@ -26,12 +26,19 @@ Review = review notes I supplied, partly written with ChatGPT. Approving a propo
 | Malformed data never hides a valid vulnerability or a signal that can still be computed | Keep what is reliable | Claude |
 | Merge versions that are equal under PEP 440 | `pillow` listed one pre-release twice | Claude found it, Review decided |
 | Scored signals never depend on the requirement | The baseline comparison must be fair | Review |
+| Standard library only for fetching; one file per package is the checkpoint | No extra dependency or database | Claude |
+| The 40 stay in the baseline; lists are merged only to avoid duplicate requests | The assignment defines the baseline | Claude, refined by Review |
+| Wide compact snapshot (about 38 MB estimated), raw data local | The model can change without a new fetch | Claude |
+| `IN_PROGRESS`, `COMPLETE`, `PARTIAL`, with explicit partial finalization | A few failures must not block all the data | Review (rejected Claude's all-or-nothing rule) |
+| Resume within 24 hours; a stopped run can always be finalized as `PARTIAL` | One period, without losing data | Claude (limit), Review (finalizing) |
+| Stored files, not the recorded state, decide what a snapshot contains | The manifest must match the data | Review |
+| `--restart` asks before deleting | Protects collected data | Review |
 
 ## Division of work so far
 - me: direction, approvals, and review of each stage.
 - ChatGPT: alternatives, criticism and planning.
 - Claude: exploration spike (throwaway scripts outside this repository), and the code, tests and document
-  drafts of stages 1 to 3.
+  drafts of stages 1 to 4.
 
 ## Open questions
 To decide after looking at the full baseline:
@@ -39,6 +46,7 @@ To decide after looking at the full baseline:
 - Numerical contribution of Distribution Status.
 - Score formula, weights, ties, missing values, and the effect of critical findings on the ranking.
 - Recommendation rules and output format.
+- How scoring treats a partial snapshot, beyond explicit approval and showing the coverage.
 
 ## AI mistakes caught
 Only real ones, all made by Claude. Who caught each is provisional.
@@ -53,4 +61,7 @@ Only real ones, all made by Claude. Who caught each is provisional.
 | The same unreadable name could fail a package only when it had a requirement, so a scored signal depended on it | Claude, while implementing the Review's rule |
 | Reported mixed Python metadata as "declared compatible" | Review |
 | Said `aiohttp` 4.0 pre-releases were rejected only as pre-releases. They are also yanked. | A failing test |
+| A run stopped for 24 hours could be neither resumed nor finalized, although the message said it could | Review |
+| Parallel `Retry-After` waits: only one worker's wait was saved | Review |
+| A damaged file that could not be replaced was counted twice | Claude, reviewing its own code |
 | Spike: unstated glibc 2.39, reference time before the download, two states mixed | Claude, when I asked for a detailed breakdown |

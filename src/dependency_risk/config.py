@@ -1,6 +1,6 @@
-"""Target environment and the wheel tags it accepts.
+"""Input files: the target environment with the wheel tags it accepts, and the requirements.
 
-Everything comes from the config file. The machine running the tool never matters, so ABIs and
+The target comes from the config file. The machine running the tool never matters, so ABIs and
 platforms are always passed to `packaging` explicitly.
 """
 
@@ -10,7 +10,9 @@ from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
 
+from packaging.requirements import InvalidRequirement, Requirement
 from packaging.tags import Tag, compatible_tags, cpython_tags
+from packaging.utils import canonicalize_name
 from packaging.version import Version
 
 # The only environment the tag rules below are written for.
@@ -26,7 +28,7 @@ LEGACY_MANYLINUX = {5: "manylinux1", 12: "manylinux2010", 17: "manylinux2014"}
 
 
 class ConfigError(ValueError):
-    """The target environment is missing, malformed or unsupported."""
+    """An input file is missing, malformed or unsupported."""
 
 
 @dataclass(frozen=True)
@@ -83,6 +85,28 @@ def parse_target(values: object) -> Target:
     if glibc[0] != 2 or glibc[1] < OLDEST_GLIBC_MINOR:
         raise ConfigError(f"libc_version: 2.{OLDEST_GLIBC_MINOR} or newer is required")
     return Target(python, glibc, values["architecture"])
+
+
+def parse_requirements(text: str) -> dict[str, Requirement]:
+    """Requirements by normalized name. Only plain `name` or `name<specifier>` lines."""
+    result = {}
+    for line in text.splitlines():
+        line = re.sub(r"(^|\s)#.*", "", line).strip()
+        if not line:
+            continue
+        try:
+            requirement = Requirement(line)
+        except InvalidRequirement as error:
+            raise ConfigError(f"requirements: cannot read {line!r}") from error
+        if requirement.url or requirement.marker or requirement.extras:
+            raise ConfigError(f"requirements: URLs, markers and extras are not supported: {line!r}")
+        name = canonicalize_name(requirement.name)
+        if name in result:
+            raise ConfigError(f"requirements: {name} is listed twice")
+        result[name] = requirement
+    if not result:
+        raise ConfigError("requirements: no packages")
+    return result
 
 
 def _numbers(key: str, value: object, count: int) -> tuple[int, ...]:

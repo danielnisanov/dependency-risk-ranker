@@ -4,7 +4,7 @@ import packaging.tags
 import pytest
 from packaging.utils import parse_wheel_filename
 
-from dependency_risk.config import ConfigError, load_target, parse_target
+from dependency_risk.config import ConfigError, load_target, parse_requirements, parse_target
 
 VALID = {
     "python_implementation": "CPython",
@@ -138,3 +138,18 @@ def test_load_target(tmp_path):
     path = tmp_path / "target.json"
     path.write_text(json.dumps({"target_environment": VALID}))
     assert str(load_target(path).python_version) == "3.12.0"
+
+
+def test_requirements():
+    parsed = parse_requirements("# comment\nFlask_Login>=2.0  # why\n\nsix\n")
+    assert {n: str(r.specifier) for n, r in parsed.items()} == {"flask-login": ">=2.0", "six": ""}
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["", "# only a comment", "-r other.txt", "six==", "six\nSix", "a[b]", "a @ https://x.test/a.whl",
+     "a; python_version < '3'"],
+)
+def test_unsupported_requirements_are_errors(text):
+    with pytest.raises(ConfigError):
+        parse_requirements(text)
