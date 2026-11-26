@@ -73,6 +73,8 @@ def _process(args: argparse.Namespace) -> int:
         f"{coverage['collected']} of {coverage['requested']} baseline packages"
     )
     processing.process(data, target, PREPARED / "processed")
+    raw = CACHE / "raw" / manifest["snapshot_id"]
+    processing.process_recommendation_metadata(data, raw, PREPARED / "processed")
     return 0
 
 

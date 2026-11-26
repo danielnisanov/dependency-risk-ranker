@@ -3,8 +3,8 @@
 Ranks the 40 packages in `requirements.txt` by risk, relative to the top 5,000 PyPI packages, and
 recommends an action for the 10 riskiest.
 
-**Status:** fetching, snapshots, baseline signals, normalization and the Risk Score are implemented.
-Recommendations, the report and the `score` command are not.
+**Status:** fetching, snapshots, baseline signals, normalization, the Risk Score and recommendations are
+implemented. The report and the `score` command are not.
 
 ## Assignment requirements
 - Package data only from `https://pypi.org/pypi/<name>/json`. No API key, no scraping.
@@ -91,6 +91,14 @@ Saves two files in `data/prepared/processed/`, neither of which depends on `requ
   without extracting them again. It records the checksum of those signals and the normalization method.
 
 Each file is rebuilt only if it no longer fits; otherwise nothing is computed.
+
+`process` also saves `recommendation_metadata.json.gz` (summary and description of every collected package,
+11.7 MB compressed, 44.5 MB uncompressed). It is built from the local raw data of the same collection and
+checked against the snapshot (provenance, checksum, exact package names, record structure and types). Without
+raw data it is not rebuilt; a clean copy uses the committed file.
+
+Recommendations follow RISK_MODEL.md section 13. They are Review whenever the metadata gives no reliable fix,
+and they never edit the requirements file.
 
 `run_info.json` next to it records when and how long the last computation took. It is shown only if it
 belongs to the saved signals, and it never affects them.

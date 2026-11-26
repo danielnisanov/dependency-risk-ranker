@@ -1,10 +1,13 @@
 """Baseline signals and statistics: computed once per snapshot, saved, and checked before every reuse.
 
 `statistics.json` is built from the saved signals alone, so it never needs a new extraction.
+`recommendation_metadata.json.gz` holds the summary and description of every collected package, taken from
+the raw responses of the same collection. Recommendations read it; the risk model never does.
 `run_info.json` holds what changes with every run (when, how long). It is kept apart, so the other
 files stay the same for the same inputs.
 """
 
+import gzip
 import hashlib
 import json
 import time
@@ -14,6 +17,7 @@ from pathlib import Path
 
 from . import config, normalization, signals, versions
 from .config import SUPPORTED, Target
+from . import fetch
 from .fetch import utc_now, write_atomically
 from .signals import PackageSignals
 from .snapshot import Snapshot, extract_baseline
@@ -22,6 +26,8 @@ SCHEMA_VERSION = 1
 BASELINE_FILE = "baseline_signals.json"
 RUN_INFO_FILE = "run_info.json"
 STATISTICS_FILE = "statistics.json"
+RECOMMENDATION_FILE = "recommendation_metadata.json.gz"
+TEXT_FIELDS = ("summary", "description")
 # A change in any of these can change the signals.
 EXTRACTION_MODULES = (config, versions, signals)
 # Only needed for packages with a requirement, which are extracted when they are scored.
@@ -46,6 +52,75 @@ def process(
     """Signals, then statistics. Each is computed only if its saved file does not fit."""
     process_baseline(snapshot, target, directory, report)
     process_statistics(snapshot, target, directory, report)
+
+
+def process_recommendation_metadata(
+    snapshot: Snapshot,
+    raw: Path,
+    directory: Path,
+    report: Callable[[str], object] = print,
+) -> Path | None:
+    """Builds the texts from the raw responses of the same collection, unless a valid file exists.
+    Without those raw responses it builds nothing; recommendations then report the texts as missing."""
+    path = directory / RECOMMENDATION_FILE
+    try:
+        load_recommendation_metadata(snapshot, directory)
+    except ProcessedError as error:
+        if not raw.exists():
+            report(f"recommendation texts cannot be built: no raw data in {raw} ({error})")
+            return None
+        report(f"building recommendation texts ({error})")
+    else:
+        report(f"recommendation texts are up to date, nothing was saved ({path})")
+        return path
+    packages = {}
+    for name, fetched_at in _collected(snapshot):
+        record = fetch.read_raw(raw, name)
+        if record["fetched_at"] != fetched_at:
+            raise ProcessedError(f"{raw} is from another collection than the snapshot ({name})")
+        info = record["response"].get("info") or {}
+        packages[name] = {k: info.get(k) if isinstance(info.get(k), str) else None for k in TEXT_FIELDS}
+    data = {
+        "schema_version": SCHEMA_VERSION,
+        "provenance": _recommendation_provenance(snapshot),
+        "texts_sha256": _checksum(packages),
+        "packages": packages,
+    }
+    text = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
+    directory.mkdir(parents=True, exist_ok=True)
+    write_atomically(path, gzip.compress(text, 9, mtime=0))
+    load_recommendation_metadata(snapshot, directory)
+    report(f"saved {path}")
+    return path
+
+
+def load_recommendation_metadata(snapshot: Snapshot, directory: Path) -> dict[str, dict]:
+    """Summary and description per collected package, if the file belongs to this snapshot."""
+    try:
+        data = json.loads(gzip.decompress((directory / RECOMMENDATION_FILE).read_bytes()))
+        if data["schema_version"] != SCHEMA_VERSION:
+            raise ProcessedError("unknown schema version")
+        expected = _recommendation_provenance(snapshot)
+        changed = [key for key in expected if data["provenance"].get(key) != expected[key]]
+        if changed:
+            raise ProcessedError(f"recommendation texts made from another {', '.join(changed)}")
+        packages = data["packages"]
+        if _checksum(packages) != data["texts_sha256"]:
+            raise ProcessedError("the recommendation texts do not match their checksum")
+        # Every requested package (baseline and requirements) that is not absent; checked by packages_sha256.
+        expected_names = (set(snapshot.baseline) | set(snapshot.manifest["targets"])) - set(snapshot.absent)
+        if not isinstance(packages, dict) or set(packages) != expected_names:
+            raise ProcessedError("the recommendation texts do not match the collected packages")
+        for name, record in packages.items():
+            if not isinstance(record, dict) or set(record) != set(TEXT_FIELDS):
+                raise ProcessedError(f"recommendation texts of {name} have another structure")
+            if any(value is not None and not isinstance(value, str) for value in record.values()):
+                raise ProcessedError(f"recommendation texts of {name} are not text")
+    except FileNotFoundError as error:
+        raise ProcessedError("recommendation texts not built yet") from error
+    except (OSError, EOFError, ValueError, KeyError, TypeError, AttributeError) as error:
+        raise ProcessedError(f"damaged recommendation texts: {error!r}") from error
+    return packages
 
 
 def process_statistics(
@@ -194,6 +269,19 @@ def provenance(snapshot: Snapshot, target: Target) -> dict:
         "extraction_sha256": _extraction_checksum(),
         "packaging_version": version("packaging"),
     }
+
+
+def _recommendation_provenance(snapshot: Snapshot) -> dict:
+    keys = ("snapshot_id", "packages_sha256", "reference_time")
+    return {key: snapshot.manifest[key] for key in keys}
+
+
+def _collected(snapshot: Snapshot):
+    """Name and download time of each collected package, in snapshot order."""
+    with gzip.open(snapshot.path / "packages.jsonl.gz", "rb") as lines:
+        for line in lines:
+            record = json.loads(line)
+            yield record["name"], record["fetched_at"]
 
 
 def _statistics_provenance(packages: list[dict]) -> dict:

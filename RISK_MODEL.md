@@ -1,7 +1,7 @@
 # Risk model: signal definitions
 
-What we measure, how each signal is normalized, and how the normalized signals become a Risk Score and a
-Treatment Priority.
+What we measure, how each signal is normalized, how the normalized signals become a Risk Score and a
+Treatment Priority, and how recommendations are chosen.
 
 Dependency risk is the relative operational exposure of relying on a Python package in a defined
 target environment, based on PyPI metadata. It is not a probability of failure or a measure of quality.
@@ -216,3 +216,97 @@ Risk Score.
 Why (stage 8): see NOTES.md for the experiment. The arithmetic mean gave the same ranking of the 40 packages
 but lets good results hide one extreme signal; the maximum ignores the other signals; weights other than equal
 would need data on real failures, which we do not have.
+
+## 13. Recommendations
+
+One recommendation for each of the 10 highest ranked packages of any requirements file. The rank decides which
+packages get one; the reasons behind the score decide the action. Scores and ranks never change. A small set of
+reliable rules is preferred over broad coverage: when the evidence is not strong enough, the answer is Review.
+
+**Sources.** PyPI JSON metadata only: structured fields of the snapshot, and literal statements in each
+package's `summary` and `description`, kept in `recommendation_metadata.json.gz`. No manual table of
+alternatives, no AI, no semantic search. A similar name, description or topic is never evidence.
+
+**Actions.** Upgrade, Pin, Remove, Replace, Review, Do nothing. Review means a problem or an uncertainty without a
+sufficient fix. Do nothing means no evidence justifies a change. Remove and Replace always need a check of
+imports and usage; nothing is changed automatically. The assignment names Upgrade, Pin, Replace and Do nothing.
+Remove and Review are added because the metadata often supports neither a version change nor an unreserved
+replacement, and a concrete "Migrate to unittest.mock" or "Evaluate replacing with X" is more useful and more
+honest than forcing one of the four.
+
+**Output.** Each result has a short `recommendation` that says what to do (for example "Migrate to
+unittest.mock", "Evaluate replacing with pycryptodome", "Retain for now"), and an `explanation` of two or three
+sentences: the evidence, then what the system could not verify. Everything the system can check from the
+metadata (compatibility, risk, vulnerabilities, alternatives) is stated as a result; the user is asked only for
+checks that need the application itself: imports, behaviour and API compatibility. Details stay in the
+structured fields: signals and their shares, versions, `vulnerability_status` (`REPORTED`, `NONE_REPORTED` or
+`UNKNOWN`) with the reported identifiers, evidence and evaluated alternatives. `NONE_REPORTED` is never
+presented as safe. An Upgrade or Pin to a pre-release says that it is not a stable version and needs extra
+consideration.
+
+**Order of decisions** (first match wins):
+
+1. **Critical findings.**
+   - `KNOWN_VULNERABILITY`: Upgrade to the lowest release newer than RC that every report lists explicitly in
+     `fixed_in` (compared as versions) and that is usable on the target. A later version is never assumed to be
+     fixed, and the fix is never called safe. Else Remove (standard library, step 2 rule), else Replace with a
+     recommended alternative, else Review.
+   - `NO_ENVIRONMENT_CANDIDATE`: Remove, Replace or Review, as above.
+   - `NO_REQUIREMENT_CANDIDATE`: Remove if the step 2 rule holds; else Pin to EC with a note that a functional
+     check is needed; Review if EC is the vulnerable version.
+   - With several critical findings, the action names the one it addresses and lists the others as remaining.
+2. **A redundant dependency.** Remove, if the package says it is part of the standard library and the statement
+   gives a Python version not newer than the target. The target is the module the statement names, for example
+   `unittest.mock`. Without a version, Review.
+3. **A version change with a concrete benefit.** Upgrade to EC if the requirement holds a version without a
+   compatible wheel and EC has one, and EC is not vulnerable. A newer EC alone is not a benefit. Lag alone never
+   leads to Pin, because pip already skips releases that do not fit the target.
+4. **A replacement on reliable evidence.** Replace with a recommended alternative.
+5. **Review or Do nothing.** Review if a problem remains: no Risk Score, a statement that the project is not
+   maintained, a standard-library statement without a fitting version, a backport, Environment Lag (with the
+   latest release's Python bound when every file states one), sdist only, or an alternative to review.
+   Otherwise Do nothing ("Retain for now"), with the compatible metadata, the age and its place in the baseline,
+   and the note that runtime compatibility has not been verified. No age thresholds.
+
+**Statements a package makes about itself** count only if the last reference before the phrase, in the same
+clause, is the package itself: its name, "it", "we", or "this/the/our ... package/project/library/module".
+A clause ends at `,`, `;` or `:` followed by a space (not the colon of a URL).
+
+| Statement | Rule |
+|---|---|
+| Standard library | "now part of the standard library", "already included in the standard library" or "lives in the stdlib" |
+| Not maintained | "no longer maintained", "not maintained anymore", "unmaintained" or "deprecated", about the project, not a method or a feature |
+| Backport | "backport" in the summary only; leads to Review, never Remove |
+
+**Evidence for alternatives**, strongest first:
+
+| Type | Rule |
+|---|---|
+| `ORIGINAL_PUBLISHER` | The original's text links to `pypi.org/project/<name>` (or `/pypi/<name>`) in a sentence with "instead", "superseded by", "replaced by" or "successor", without a negation |
+| `ALTERNATIVE_PUBLISHER` | A package says it is a replacement for, or successor to, the original |
+| `THIRD_PARTY` | Another package says so about a third package |
+| `FORK` | Someone says a package is a fork of the original; a fork does not promise compatibility |
+
+The original's name must stand alone (`pathlib.Path` and `pathlib2` do not match `pathlib`). A negated clause
+("Gadget is not a replacement for Widget") is ignored. The alternative is the last collected package named in
+the clause before the phrase, or the describing package for a self-reference ("Unlike requests, our package is
+a replacement for Widget" is about the describing package). If neither is found, the statement is ignored.
+
+**Alternatives** are scored with the same model and baseline, which they never join, and compared by Treatment
+Priority first, as in the ranking:
+
+| Original | Alternative | Result |
+|---|---|---|
+| Critical | Standard | Preferable |
+| Standard | Standard | Preferable only with a strictly lower Risk Score |
+| any | Critical | Not preferable; if both are critical, the critical risk remains |
+
+A preferable alternative is `RECOMMENDED` with `ORIGINAL_PUBLISHER` or `ALTERNATIVE_PUBLISHER` evidence, and
+`TO_REVIEW` with only `THIRD_PARTY` or `FORK` evidence. An alternative not in the snapshot, or without a
+comparable score, is `TO_REVIEW`. One not usable on the target is `NOT_PREFERABLE`. Every alternative is shown
+with its summary, evidence (source and text), score, signals, findings, vulnerability status, target
+compatibility and a short reason.
+
+**Limits.** Installed versions and code usage are unknown. Statements are self-declared; functional
+compatibility is never verified. Only literal phrases are found, so other wording is missed. Vulnerability data
+covers the most recent release only.

@@ -26,6 +26,7 @@ proposal does not make it mine.
 | 6 Data layout, baseline signals | One `data/` directory with one active Prepared Baseline. 5,000 records, 13 packages without a candidate, no uncertain candidate. | Byte-identical on Python 3.11 and 3.13; equals extraction from raw data for 400 random packages; compared with the spike; checksums unchanged by every move |
 | 7 Statistical analysis | Research: distributions, overlap, placement of the 40, normalization methods (report and script in `data/.cache/research_archive/statistical_analysis/`). Product: `statistics.json` and strict empirical percentiles. | Statistics from the baseline only. The 40 packages x 3 signals equal the research placement in all 120 cases. Rebuilding statistics extracts nothing. Identical file on Python 3.11 and 3.13. |
 | 8 Risk model | Risk Score (RMS of three normalized signals, equal weights, 0 to 100), FULL / PARTIAL / UNAVAILABLE coverage, Treatment Priority. Experiment: mean against RMS. | Scores of the 40 equal the experiment exactly; ranking repeatable; 566 tests on Python 3.11 and 3.13; injected bugs caught |
+| 9 Recommendations | Decision order, evidence types and alternatives scored with the same model; recommendation texts (summary and description) from local raw data. Final review: simpler rules, vulnerability handling, priority-based comparison of alternatives. | 692 tests on Python 3.11 and 3.13; scores, ranking, findings, actions and data checksums unchanged; identical output on both Pythons, on repeated runs and from a clean copy without cache or network; 20 injected bugs caught |
 
 Code review by ChatGPT (stage 8), three changes to `scoring.py`, all accepted by me:
 - A partial score now also requires a normalized Distribution Status. Before, `NO_CANDIDATE` with no baseline
@@ -156,6 +157,150 @@ Script, numbers and report in `data/.cache/research_archive/aggregation/`. No de
 - **Claude's recommendation**: RMS is suitable for the stated view, with raw values always shown next to the
   score and the near-binary behaviour of Lag stated as a limit.
 
+## Stage 9 feasibility: recommendations
+Research only; scripts and output in `data/.cache/research_archive/recommendations/`. No decision yet.
+
+**Metadata available.** In the snapshot: release history, `requires_python` per file, yanked flags and reasons,
+classifiers, `requires_dist`, project URLs, vulnerabilities with `fixed_in`. Only in the local raw data:
+`summary` (0.3 MB for the baseline) and `description` (42.6 MB), ownership, vulnerability details.
+
+**Generic rules tested on the baseline (4,999 packages):**
+- *Latest release only for older Python* (`requires_python` upper bound below 3.12): 5 packages, all backports
+  (`dataclasses`, `backports-asyncio-runner`, `typing`, `futures`, `backports-strenum`). Reliable basis for
+  "remove".
+- *Known vulnerability*: 10 packages. "Upgrade" needs a usable version in `fixed_in`; `pycrypto` has none.
+- *Newer releases need a newer Python* (16) or *environment lag* (24): basis for "pin to the newest usable
+  version".
+- *"backport" in the summary or description*: 28 and 31 packages, with false positives (`pydantic`, `gevent`,
+  `typing-extensions`). Not reliable enough to recommend removal.
+
+**Top 10, facts in metadata against general knowledge:**
+- From metadata alone: `typing` and `futures` can be removed (their projects exclude Python 3.12); `pycrypto`
+  should be replaced, because no release fixes its vulnerabilities, but no alternative is named; `six`, `mock`,
+  `jinja2`, `retrying` support 3.12 and show no problem.
+- Only in description text: `pathlib` says it is unmaintained and part of the standard library since 3.4
+  (and suggests `pathlib2`); `typing`, `futures`, `mock` say they are in the standard library.
+- Only general knowledge: `pycryptodome` for `pycrypto`; `nose` is unmaintained and fails on recent Python,
+  `pytest` replaces it; `enum34` duplicates the standard `enum`; `tenacity`, also in the requirements, is the
+  maintained fork of `retrying`.
+
+**Limits:** no installed versions, so "upgrade" can only mean "require at least version X"; no knowledge of how the
+code uses a package, so "remove" and "replace" always need a code check. "Replace with X" cannot be derived from
+structured metadata.
+
+Claude's recommendation: metadata rules first (vulnerability, no candidate, Python upper bound, lag, otherwise
+do nothing), each with its evidence. Optionally a small, documented table of known alternatives, labelled as
+knowledge and used only to name X, never for the score or the ranking.
+
+**Decision (me):** no manual table of alternatives, no AI at run time and no semantic search. Recommendations
+may use PyPI JSON metadata only.
+
+**Explicit statements in the raw metadata** (offline; scripts and full quotes in the research folder):
+- `Obsoletes-Dist` and `Provides-Dist` never appear in the JSON API responses; only `provides_extra` does.
+  So no package declares in structured form what it replaces.
+- Top 10, own text: `futures` ("Python 3 users should not attempt to install it, since the package is already
+  included in the standard library"), `typing` ("installing this package has NO EFFECT"), `pathlib` ("this
+  backport module isn't maintained anymore"; "pathlib is now part of the standard library"; it also suggests
+  `pathlib2`, itself a backport for old Pythons), `mock` ("now part of the Python standard library, available as
+  `unittest.mock`"). `enum34` says only "backported" in its summary. `pycrypto`, `nose`, `six`, `jinja2` and
+  `retrying` state nothing relevant. `project_urls` add nothing.
+- Other baseline packages: `urllib3-future` writes that PyCryptodome "can act as a drop-in replacement for
+  PyCrypto"; `pycryptodomex` that "PyCryptodome is a fork of PyCrypto" (a fork is not a statement of
+  replacement); `pycryptodome` itself does not mention PyCrypto. `path` matched "drop-in replacement for
+  pathlib.Path", which is about the standard module, not the `pathlib` package: a false link. Nothing names a
+  replacement for `nose`, `retrying` or `six`.
+- A strict phrase ("now part of the standard library", "already included in the standard library", "lives in
+  the stdlib") matched exactly 4 of 4,999 baseline packages, all genuine: `futures`, `mock`, `pathlib`, `typing`.
+  The phrases were chosen after reading these texts, so recall on other packages is unknown.
+
+**Conclusion:** deterministic rules can support "remove" from metadata (the Python upper-bound rule, and the
+strict standard-library phrase). They cannot reliably name a replacement X: the only explicit statement
+(`pycrypto`) comes from a third party, and simple patterns also produce false links.
+
+### Stage 9 implementation
+- **My decisions:** PyPI JSON metadata only; no manual table of alternatives, no AI at run time, no semantic
+  search. Use the existing risk model to evaluate alternatives, and match each recommendation to the factors
+  that drove the score (both my idea). Keep `summary` and `description` in `recommendation_metadata.json.gz`,
+  extracted from the local raw data without new requests.
+- **Claude's first implementation, approved by me:** the first decision order and evidence types; a pointer
+  counts only with a PyPI link; the rule that finds whom a statement is about; age alone gives Do nothing; lag
+  never gives Pin. Several of these were corrected in the final review below.
+- **Texts file:** 4,999 packages, 70 without a summary. 44.5 MB uncompressed, 11.7 MB compressed. Built in about
+  20 seconds from local raw data, checked against the snapshot (id, packages checksum, reference time, and each
+  package's download time). The snapshot, signals and statistics did not change.
+- **Top 10 of the first implementation:** `pycrypto` Replace with `pycryptodome`; `typing`, `futures`,
+  `pathlib`, `mock` Remove; `nose`, `enum34`, `six`, `jinja2`, `retrying` Do nothing.
+
+### Stage 9 final review
+- **Who:** the idea of evaluating alternatives with the risk model and matching recommendations to the score's
+  drivers is mine. The first implementation and its own decisions were Claude's. The review and the corrections
+  below came from my review with ChatGPT. Choosing simplicity, reliability and quality over coverage is my
+  decision. Claude verified each reported problem against the code before fixing it; all were confirmed.
+- **Corrections (from my review):** versions compared as versions, not strings; only versions listed in
+  `fixed_in` count as fixes, by every report; Upgrade only for a concrete benefit (a listed fix, or a compatible
+  wheel); alternatives compared by Treatment Priority before score; only publisher evidence can recommend,
+  third-party and fork evidence give Review; standard-library and maintenance statements must be about the
+  package itself; negations and wrong subjects ignored; a deprecated method is not an unmaintained project;
+  backports give Review; a decision order of five steps; Review and Do nothing address no finding; Python
+  upper bound only when every file states one; a stricter check of `recommendation_metadata.json.gz`.
+- **Claude's own decisions in this review (to approve):** a clause ends at `,` `;` `:` only before a space,
+  so a URL does not split it; Remove needs a stated Python version, else Review; a backport is read from the
+  summary only and ignored if it names a Python newer than the target; an equal score is not preferable; an
+  alternative not in the snapshot is to review; the fix is the lowest listed release, pre-releases included,
+  because it is listed explicitly; the baseline share in Do nothing is rounded down to one decimal, so a
+  package is never "older than 100%"; the expected package names are the baseline and requirement names minus
+  the absent ones, read from the manifest (reading the snapshot again cost 3.3 seconds).
+- **Not changed:** the risk model, scores, ranking, findings, `signals.py`, `versions.py`, `scoring.py` and all
+  data files. `recommendation_metadata.json.gz` was not rebuilt.
+- **Top 10 after the review:**
+
+| # | Package | Before | After | Why |
+|---|---|---|---|---|
+| 1 | `pycrypto` | Replace `pycryptodome` | Review | `KNOWN_VULNERABILITY`, no listed fix. `pycryptodome` (score 3.7, no critical findings) is only stated by a third party (`urllib3-future`) and as a fork (`pycryptodomex`), so it is to review. |
+| 2 | `typing` | Remove | Remove | "in Python 3.5 and later, the typing module lives in the stdlib" |
+| 3 | `futures` | Remove | Remove | Python 3 and "already included in the standard library" |
+| 4 | `pathlib` | Remove | Remove | Python 3.4. `pathlib2` (publisher pointer, 53.3 against 57.6) is listed as recommended, but Remove comes first. |
+| 5 | `nose` | Do nothing | Do nothing | 4,194 days, older than 99.5% of the baseline; no other evidence |
+| 6 | `enum34` | Do nothing | Review | Its summary says it is a backport of the Python 3.4 `enum` |
+| 7 | `six` | Do nothing | Do nothing | 720 days, older than 79.9% |
+| 8 | `mock` | Remove | Remove `unittest.mock` | Python 3.3, "available as unittest.mock" |
+| 9 | `jinja2` | Do nothing | Do nothing | 629 days, older than 78.3% |
+| 10 | `retrying` | Do nothing | Do nothing | 479 days, older than 74.0% |
+
+- **Run time:** about 14 seconds for the 40 packages, unchanged. Loading the texts takes 0.6 seconds.
+- **Complexity:** the decision has five steps instead of seven, without special cases per driver, and the text
+  rules are stricter. The code is longer (about 410 to 518 lines of `recommendations.py`), mostly for the
+  priority comparison of alternatives, the subject check and the explanation texts. No new data or source.
+- **Limits:** see RISK_MODEL.md section 13. `nose` is still not flagged beyond its age, an honest outcome of the
+  metadata-only decision.
+
+### Stage 9 acceptance corrections
+- **Who:** the product requirements are mine: help the user as far as the available data allows, reduce the work
+  left to the user, prefer short, practical, decision-oriented recommendations, and separate what the system
+  can assess from checks that need the application itself. The acceptance review and the five corrections
+  came from my review with ChatGPT. The implementation is Claude's.
+- **Corrections:** (A) `vulnerability_status` and the reported identifiers are in every result and named in the
+  explanation, with the affected version and whether a fix is listed. (B) An alternative to review becomes
+  "Evaluate replacing with X", with its score against the original, critical findings, wheel, the source and
+  strength of the evidence, and the check to make ("verify API compatibility"). (C) Do nothing becomes
+  "Retain for now", with the findings (compatible metadata, age, baseline share) and "Runtime compatibility has
+  not been verified", instead of asking the user to repeat the check. (D) Remove names the target Python and,
+  when known, the module and the import change; a backport names the Python version of its feature and says it
+  may be redundant. (E) An Upgrade or Pin to a pre-release says it is not stable.
+- **Not changed:** the five decision steps, every action and target of the 40, scores, ranking, findings, the
+  text extraction and all data files.
+- **Claude's own decisions (to approve):** a new `recommendation` field holds the short action line, so the
+  internal action (`REVIEW`, `REMOVE`) stays as it is; one identifier per vulnerability, the first alias of each
+  group PyPI reports; with several alternatives to review, all are named in the recommendation and the first
+  is described; for Review, the first remaining problem gives the recommendation; the "Compatible distribution
+  metadata" sentence of Do nothing relies on Do nothing being reached only without lag and without sdist only;
+  a missing vulnerability report is not mentioned in the explanation, only in `vulnerability_status`.
+- **Top 10, actual output** (actions unchanged): `pycrypto` "Evaluate replacing with pycryptodome" (2 reported
+  vulnerabilities in 2.6.1, CVE-2013-7459 and CVE-2018-6594, no listed fix; 3.7 vs. 79.6; third-party
+  evidence); `typing`, `futures`, `pathlib` "Remove and use the standard library"; `nose`, `six`, `jinja2`,
+  `retrying` "Retain for now"; `enum34` "Review dependency necessity"; `mock` "Migrate to unittest.mock".
+- **Run time:** about 10.5 seconds for the 40 packages (14 earlier in the session, with a colder disk cache).
+
 ## Tried, not adopted
 - **Scoring experiment in the spike** (sample of 247): the mean of percentiles ranked `nose` 36th and `enum34` 23rd
   of 40; a rarity score (`-ln` of the share of the baseline that is at least as bad) ranked them 8th and 12th.
@@ -180,7 +325,7 @@ Script, numbers and report in `data/.cache/research_archive/aggregation/`. No de
   No snapshot selection.
 
 ## Open questions
-- Recommendation rules and output format (stage 9 and 10). The report should show raw values next to scores
+- Output format and report (stage 10). The report should show raw values next to scores
   and state the near-binary behaviour of Lag and its glibc sensitivity.
 - How scoring treats a partial snapshot, beyond explicit approval and showing the coverage.
 - Whether the submitted `run_info.json` is committed.
@@ -204,5 +349,13 @@ Only real ones. Made by Claude in the desktop app unless stated otherwise.
 | Said `aiohttp` 4.0 pre-releases were rejected only as pre-releases. They are also yanked. | A failing test |
 | Stage 7: a first classifier of lag causes matched "3.13" in `requires_python` text and called upper bounds exclusions, so the `pyside6` family looked Python-excluded instead of glibc-limited. Replaced by the product's own file rules. | Claude, because it contradicted the spike's glibc evidence |
 | Stage 8: a scoring test expected a sdist-only score of 0.75 in a five-package test baseline; the correct share is 3/5 = 0.6. Only the test was wrong. | The test failed on its first run |
+| Stage 9: the first standard-library phrase scan required single spaces and missed `futures`, whose sentence breaks across lines. | Claude, because the earlier inspection had shown the sentence |
+| Stage 9: a first version attributed a statement about an uncollected package to the package that made it, so a third party could appear to replace the original itself | Claude, while reviewing the rule before testing |
+| Stage 9: the check that prevents pinning a vulnerable version could never trigger, because it relied on RC, which is absent in that case | Claude, through an injected bug the tests did not catch; fixed with the reported version |
+| Stage 9: a pattern was written with a control character instead of `\b` by an editing script, so "This project is ..." statements were missed | A failing test |
+| Stage 9: compared versions as strings, treated `fixed_in` as a range, upgraded when EC was only newer, recommended alternatives by score alone, counted statements about other modules, negations and deprecated methods, and could return a Python bound early | me, in my review with ChatGPT; confirmed by Claude against the code |
+| Stage 9 review: the new clause rule split at the colon of a URL and lost the `urllib3-future` statement about `pycryptodome` | Claude, by comparing the new output with the previous one |
+| Stage 9 review: the first stricter name check forgot that requirement packages outside the baseline are also collected | A failing test |
+| Stage 9 acceptance: the new test class had the name of an existing one, so Python replaced it and its tests did not run | Claude, because the number of tests did not grow |
 | Spike: unstated glibc 2.39, reference time before the download, two states mixed | Claude, when I asked for a detailed breakdown |
 | An early version of these notes credited me with a Claude proposal (Claude Code in VS Code) | Claude in the desktop app |
