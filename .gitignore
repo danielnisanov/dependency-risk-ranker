@@ -28,7 +28,6 @@ Thumbs.db
 
 # Data collection: raw responses, checkpoints and exploration files stay local
 data/.cache/
-spike_report/
 # Run information changes with every run and stays local
 data/prepared/processed/run_info.json
 # Only the submitted report of requirements.txt is kept

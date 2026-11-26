@@ -13,7 +13,7 @@ CACHE = Path("data/.cache")
 # The active Prepared Baseline: the snapshot and everything computed from it.
 PREPARED = Path("data/prepared")
 RESULTS = Path("data/results")
-# New snapshots wait here. Replacing the active one comes with the full refresh (planned).
+# New snapshots wait here. Activating one is manual (README.md, "Refreshing the data").
 STAGING = CACHE / "staging"
 EXPECTED_ERRORS = (
     ConfigError,

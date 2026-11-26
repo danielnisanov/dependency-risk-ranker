@@ -1,4 +1,4 @@
-# Risk model: signal definitions
+# Risk model
 
 What we measure, how each signal is normalized, how the normalized signals become a Risk Score and a
 Treatment Priority, and how recommendations are chosen.
@@ -40,7 +40,7 @@ This is a per-package metadata estimate. It does not resolve dependencies, build
 ## 3. Scored signals
 
 Three signals. They never depend on the requirement, so the 40 packages and the baseline are measured
-identically. No further signals will be added: the set is kept small and explainable.
+identically. The set is kept small and explainable.
 
 | Signal | Definition | Missing or edge cases |
 |---|---|---|
@@ -60,7 +60,7 @@ Only `OK` packages have signals. A failure is never reported as incompatibility.
 
 ## 5. Critical findings
 
-Shown separately from the score. Their effect on the ranking is not decided.
+Shown separately from the score. They set the Treatment Priority (section 12) and never change the score.
 
 | Finding | Condition |
 |---|---|
@@ -113,10 +113,10 @@ From the exploration spike (40 packages and a systematic sample of 250, 247 of t
 | Direct dependency count | A count says nothing about quality. `requires_dist` is null for 25% of the sample. |
 | Owner count | Every zero belonged to an organization (`flask`, `click`, `jinja2`) |
 | Development status, Python classifiers | Declarations that go stale. `pycrypto` is "Production/Stable", and `flask` lists no 3.12. |
-| Yanked Ratio (scored until stage 7) | 79% of the baseline is zero, so any yanked release scores above 79%. It behaves like the yanked count (Spearman 0.99) and goes with activity: packages with a yanked release are younger (median 29 against 121 days). `numpy`, `pydantic` and `sqlalchemy` would score above 80%. Kept as context. |
+| Yanked Ratio (scored in an early version) | 79% of the baseline is zero, so any yanked release scores above 79%. It behaves like the yanked count (Spearman 0.99) and goes with activity: packages with a yanked release are younger (median 29 against 121 days). `numpy`, `pydantic` and `sqlalchemy` would score above 80%. Kept as context. |
 | Open version requirement | All 40 packages have no upper bound, and the baseline has no requirements. Used for recommendations only. |
 
-## 9. Evidence so far
+## 9. Baseline facts
 
 Snapshot `20261125T141721Z`: 4,999 of 5,000 baseline packages and all 40 targets.
 
@@ -130,6 +130,11 @@ Snapshot `20261125T141721Z`: 4,999 of 5,000 baseline packages and all 40 targets
 - EC and RC are the same version for all 40 packages. This is an observation, not a rule: any requirement,
   including a lower bound, can exclude EC.
 - The scored signals of the 40 are identical with and without their requirement.
+- Environment Lag is positive for 24 packages (0.5%): 14 because newer releases exclude Python 3.12, 10 because
+  newer wheels need a glibc newer than 2.28. Lagged packages are active (median age 30 days).
+- Project Release Age discriminates well (median 79 days, P90 1,454, P99 3,642).
+- Half of the sdist-only packages are older than four years (8% of wheel packages). Other overlaps between
+  signals are negligible (|rho| at most 0.22).
 
 ## 10. Known limits
 
@@ -140,7 +145,7 @@ Snapshot `20261125T141721Z`: 4,999 of 5,000 baseline packages and all 40 targets
 - The plain `linux_x86_64` wheel tag states no glibc version, so accepting it does not guarantee glibc 2.28
   compatibility. No such wheel appeared in the spike data.
 - A snapshot can be `PARTIAL`. Its coverage, failures and packages that were never attempted are recorded, without
-  a minimum coverage. Scoring on it will need explicit approval and will show the coverage.
+  a minimum coverage. The report shows the coverage and the packages that were not collected.
 - Packages are fetched over several minutes, so they are not from exactly the same moment. Each has its own
   `fetched_at`.
 - An old release may mean a mature package, and a yanked release may show responsible maintenance.
@@ -171,16 +176,18 @@ Snapshot `20261125T141721Z`: 4,999 of 5,000 baseline packages and all 40 targets
 - Scores are from 0 to 1. Equal values get equal scores; the lowest value, usually 0, scores 0. A value above
   every baseline value scores 1; the highest baseline value itself scores just below 1.
 - A missing value stays N/A and is never replaced by 0. A package that was not collected or extracted gets no
-  score. Lag N/A only occurs without a candidate, which Distribution Status and a critical finding already show.
+  score. Lag is N/A when there is no candidate or the candidate is uncertain (section 3). Without a candidate,
+  Distribution Status and a critical finding already show it; an uncertain candidate leaves the package
+  without a Risk Score (section 12).
 - The population is the collected baseline only: 4,986 lag values, 4,999 ages and 4,999 statuses on the current
   snapshot. The packages of a requirements file are placed against it and never change it.
 - Stored in `statistics.json` as sorted values and category counts, with the checksum of the signals it was
   built from and the method version.
 
-Why this method (stage 7): it reads directly ("older than 99.8% of the baseline"), is bounded, and handles
-ties without favouring them. The mid-rank percentile was rejected because it gives the most common, risk-free
-value a large score (Lag 0 would score 0.498). Rarity, `-ln` of the share at least as bad, keeps extremes
-apart but has no fixed scale; it remains an option for combining scores.
+Why this method: it reads directly ("older than 99.8% of the baseline"), is bounded, and handles ties without
+favouring them. The mid-rank percentile was rejected because it gives the most common, zero-lag value a large
+score (Lag 0 would score 0.498). Rarity, `-ln` of the share at least as bad, keeps extremes apart but has no
+fixed scale.
 
 ## 12. Risk Score and Treatment Priority
 
@@ -213,9 +220,16 @@ Within each priority: packages with a score, highest first, then packages withou
 the normalized package name. The output keeps the raw values, normalized scores and findings next to the
 Risk Score.
 
-Why (stage 8): see NOTES.md for the experiment. The arithmetic mean gave the same ranking of the 40 packages
-but lets good results hide one extreme signal; the maximum ignores the other signals; weights other than equal
-would need data on real failures, which we do not have.
+Why: the maximum ignores the other signals and cannot show risk factors adding up; weights other than equal
+would need data on real failures, which we do not have. The arithmetic mean `(L + A + D) / 3` was compared
+with RMS in an experiment:
+
+- The ranking of the 40 is identical (Spearman 1.0), because 37 of them have only one non-zero score. RMS
+  raises single-signal packages by about 1.73 times (`pathlib` 33 to 58).
+- On the baseline (4,986 packages) Spearman is 0.99999 and the top 100 are identical. The largest move is 155
+  places: young sdist-only packages fall below old wheel packages under RMS.
+- The mean lets good results hide one extreme signal, which RMS does not. Statistical extremeness is still not
+  proof of real risk, so the raw values are always shown next to the score.
 
 ## 13. Recommendations
 
@@ -226,6 +240,13 @@ reliable rules is preferred over broad coverage: when the evidence is not strong
 **Sources.** PyPI JSON metadata only: structured fields of the snapshot, and literal statements in each
 package's `summary` and `description`, kept in `recommendation_metadata.json.gz`. No manual table of
 alternatives, no AI, no semantic search. A similar name, description or topic is never evidence.
+
+**Why these sources.** No package declares in structured form what it replaces: `Obsoletes-Dist` and
+`Provides-Dist` never appear in the JSON responses. Literal statements are the only metadata that names an
+alternative, and they are rare: the strict standard-library phrases match exactly 4 of 4,999 baseline packages,
+all genuine (`futures`, `mock`, `pathlib`, `typing`). The phrases were chosen after reading these texts, so their
+recall on other packages is unknown. For `pycrypto`, the only statement naming a replacement comes from a third
+party (`urllib3-future`).
 
 **Actions.** Upgrade, Pin, Remove, Replace, Review, Do nothing. Review means a problem or an uncertainty without a
 sufficient fix. Do nothing means no evidence justifies a change. Remove and Replace always need a check of
