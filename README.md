@@ -3,7 +3,8 @@
 Ranks the 40 packages in `requirements.txt` by risk, relative to the top 5,000 PyPI packages, and
 recommends an action for the 10 riskiest.
 
-**Status:** fetching, snapshots and baseline signals are implemented. Scoring and recommendations are not.
+**Status:** fetching, snapshots, baseline signals and their normalization are implemented. Scoring and
+recommendations are not.
 
 ## Assignment requirements
 - Package data only from `https://pypi.org/pypi/<name>/json`. No API key, no scraping.
@@ -20,7 +21,8 @@ everything computed from it.
 
 1. `fetch` downloads the data and saves a new snapshot in `data/.cache/staging/`. The active baseline is not
    changed. Replacing it as a whole, after validation, comes with the full refresh (planned).
-2. `process` computes the signals of the active baseline's 5,000 packages once and saves them. Offline.
+2. `process` computes the signals of the active baseline's 5,000 packages and their statistics once and saves
+   them. Offline.
 3. `score` (planned) runs offline. The same `requirements.txt`, baseline, configuration and model version
    always give the same result.
 
@@ -79,9 +81,14 @@ python -m dependency_risk fetch --packages six,flask # trial run, kept in data/.
 python -m dependency_risk process                # about one minute
 ```
 
-Saves `data/prepared/processed/baseline_signals.json`. The file records the snapshot, the target environment,
-a checksum of the extraction code and the `packaging` version. If they all still match, nothing is computed
-again; otherwise the file is replaced. It does not depend on `requirements.txt`.
+Saves two files in `data/prepared/processed/`, neither of which depends on `requirements.txt`:
+
+- `baseline_signals.json`: the signals of every baseline package. It records the snapshot, the target
+  environment, a checksum of the extraction code and the `packaging` version.
+- `statistics.json`: what normalization needs (sorted values, category counts), built from the saved signals
+  without extracting them again. It records the checksum of those signals and the normalization method.
+
+Each file is rebuilt only if it no longer fits; otherwise nothing is computed.
 
 `run_info.json` next to it records when and how long the last computation took. It is shown only if it
 belongs to the saved signals, and it never affects them.
@@ -90,7 +97,7 @@ belongs to the saved signals, and it never affects them.
 | Path | Content | In Git |
 |---|---|---|
 | `data/prepared/snapshot/` | The active snapshot | Yes |
-| `data/prepared/processed/` | Signals and run info of the active snapshot; statistics later | Not yet |
+| `data/prepared/processed/` | Signals, statistics and run info of the active snapshot | Not yet |
 | `data/results/` | Results per project (planned) | Not decided |
 | `data/.cache/` | Raw responses, open and staged runs, trials, research archive | No |
 

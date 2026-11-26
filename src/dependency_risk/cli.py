@@ -56,7 +56,9 @@ def _parser() -> argparse.ArgumentParser:
         help="save what was collected, also from a stopped run; requests nothing",
     )
 
-    command = commands.add_parser("process", help="compute the signals of the active baseline")
+    command = commands.add_parser(
+        "process", help="compute the signals and statistics of the active baseline"
+    )
     command.set_defaults(run=_process)
     return parser
 
@@ -70,7 +72,7 @@ def _process(args: argparse.Namespace) -> int:
         f"snapshot {manifest['snapshot_id']} ({manifest['status']}): "
         f"{coverage['collected']} of {coverage['requested']} baseline packages"
     )
-    processing.process_baseline(data, target, PREPARED / "processed")
+    processing.process(data, target, PREPARED / "processed")
     return 0
 
 

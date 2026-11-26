@@ -1,6 +1,7 @@
 # Risk model: signal definitions
 
-What we measure. How signals become a score is **not decided yet**.
+What we measure and how each signal is normalized. How normalized signals combine into one score is
+**not decided yet**.
 
 Dependency risk is the relative operational exposure of relying on a Python package in a defined
 target environment, based on PyPI metadata. It is not a probability of failure or a measure of quality.
@@ -36,16 +37,16 @@ applies when no candidate was found: its absence is uncertain, and whatever depe
 
 This is a per-package metadata estimate. It does not resolve dependencies, build, install, or run anything.
 
-## 3. Signals intended for scoring
+## 3. Scored signals
 
-They never depend on the requirement, so the 40 packages and the baseline are measured identically.
+Three signals. They never depend on the requirement, so the 40 packages and the baseline are measured
+identically. No further signals will be added: the set is kept small and explainable.
 
 | Signal | Definition | Missing or edge cases |
 |---|---|---|
 | Environment Compatibility Lag | `max(0, date(LER) - date(EC))`, whole days. Not negative when an older version has a later maintenance release. | N/A when EC does not exist or is uncertain. Never replaced by a maximum. |
-| Distribution Status | `COMPATIBLE_WHEEL`, `SDIST_ONLY` or `NO_CANDIDATE`, based on EC, in increasing severity. Numerical contribution not decided. | N/A when an unreadable wheel might change the result, including whether a candidate exists |
+| Distribution Status | `COMPATIBLE_WHEEL`, `SDIST_ONLY` or `NO_CANDIDATE`, based on EC, in increasing severity. | N/A when an unreadable wheel might change the result, including whether a candidate exists |
 | Project Release Age | `reference time - latest release date`, whole days. The latest date among all releases with files, not the date of the highest version. Includes pre-releases, yanked releases and invalid version strings. | N/A without files. A release after the reference time is an extraction failure. |
-| Yanked Ratio (candidate) | yanked releases / releases with at least one distribution. Both counts are kept and cover the same releases, including pre-releases, invalid version strings and releases that do not fit the target. | N/A when the denominator is 0 |
 
 ## 4. Extraction status
 
@@ -82,6 +83,7 @@ recent release", which we read as `info.version`. Records sharing an id or alias
 
 | Information | Definition |
 |---|---|
+| Yanked Ratio | yanked releases / releases with at least one distribution; both counts are kept. Same releases in both, including pre-releases, invalid version strings and releases that do not fit the target. N/A when the denominator is 0. Not scored (section 8). |
 | Requirement Lag | `max(0, date(EC) - date(RC))`, whole days. N/A if either is missing or uncertain. |
 | Rejection reasons | For releases with a higher version than the relevant one (and stable releases when it is a pre-release): `YANKED`, `PYTHON_EXCLUDED`, `NO_MATCHING_WHEEL`, `INVALID_WHEEL_NAME`, `NO_DISTRIBUTION`, `PRE_RELEASE`, `REQUIREMENT`. File reasons are listed only if no distribution is usable. |
 | Python metadata | Of the usable distributions: `INVALID` if any value is invalid, otherwise `UNSPECIFIED` if any is missing, otherwise `DECLARED_COMPATIBLE`. N/A without a certain candidate. |
@@ -111,6 +113,7 @@ From the exploration spike (40 packages and a systematic sample of 250, 247 of t
 | Direct dependency count | A count says nothing about quality. `requires_dist` is null for 25% of the sample. |
 | Owner count | Every zero belonged to an organization (`flask`, `click`, `jinja2`) |
 | Development status, Python classifiers | Declarations that go stale. `pycrypto` is "Production/Stable", and `flask` lists no 3.12. |
+| Yanked Ratio (scored until stage 7) | 79% of the baseline is zero, so any yanked release scores above 79%. It behaves like the yanked count (Spearman 0.99) and goes with activity: packages with a yanked release are younger (median 29 against 121 days). `numpy`, `pydantic` and `sqlalchemy` would score above 80%. Kept as context. |
 | Open version requirement | All 40 packages have no upper bound, and the baseline has no requirements. Used for recommendations only. |
 
 ## 9. Evidence so far
@@ -141,4 +144,33 @@ Snapshot `20261125T141721Z`: 4,999 of 5,000 baseline packages and all 40 targets
 - Packages are fetched over several minutes, so they are not from exactly the same moment. Each has its own
   `fetched_at`.
 - An old release may mean a mature package, and a yanked release may show responsible maintenance.
+- A normalized score is a relative position in the baseline, not a probability of failure. Show the raw value
+  next to it: 99.8% may mean 12 years.
+- Percentiles squeeze the tail: ages of 4,465 and 4,541 days score 99.80% and 99.82%. Their raw values still
+  differ.
+- 10 of the 24 positive lags come from wheels that need a glibc newer than 2.28, so Lag depends on that
+  assumption.
 - PyPI lists the `releases` key as deprecated. The assignment's endpoint still returns it, and we depend on it.
+
+## 11. Normalization
+
+**Strict empirical percentile**: the share of the baseline that is strictly better than the package.
+
+| Signal | Score of a package with value x |
+|---|---|
+| Environment Lag, Project Release Age | baseline values strictly lower than x / valid baseline values |
+| Distribution Status | baseline packages in a strictly better category / valid baseline packages. `COMPATIBLE_WHEEL` 0, `SDIST_ONLY` 0.952, `NO_CANDIDATE` 0.997 on the current baseline. |
+
+- Scores are from 0 to 1. Equal values get equal scores; the lowest value, usually 0, scores 0. A value above
+  every baseline value scores 1; the highest baseline value itself scores just below 1.
+- A missing value stays N/A and is never replaced by 0. A package that was not collected or extracted gets no
+  score. Lag N/A only occurs without a candidate, which Distribution Status and a critical finding already show.
+- The population is the collected baseline only: 4,986 lag values, 4,999 ages and 4,999 statuses on the current
+  snapshot. The packages of a requirements file are placed against it and never change it.
+- Stored in `statistics.json` as sorted values and category counts, with the checksum of the signals it was
+  built from and the method version.
+
+Why this method (stage 7): it reads directly ("older than 99.8% of the baseline"), is bounded, and handles
+ties without favouring them. The mid-rank percentile was rejected because it gives the most common, risk-free
+value a large score (Lag 0 would score 0.498). Rarity, `-ln` of the share at least as bad, keeps extremes
+apart but has no fixed scale; it remains an option for combining scores.
