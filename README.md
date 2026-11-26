@@ -3,8 +3,8 @@
 Ranks the 40 packages in `requirements.txt` by risk, relative to the top 5,000 PyPI packages, and
 recommends an action for the 10 riskiest.
 
-**Status:** fetching, snapshots, baseline signals and their normalization are implemented. Scoring and
-recommendations are not.
+**Status:** fetching, snapshots, baseline signals, normalization and the Risk Score are implemented.
+Recommendations, the report and the `score` command are not.
 
 ## Assignment requirements
 - Package data only from `https://pypi.org/pypi/<name>/json`. No API key, no scraping.
@@ -23,7 +23,9 @@ everything computed from it.
    changed. Replacing it as a whole, after validation, comes with the full refresh (planned).
 2. `process` computes the signals of the active baseline's 5,000 packages and their statistics once and saves
    them. Offline.
-3. `score` (planned) runs offline. The same `requirements.txt`, baseline, configuration and model version
+3. Scoring (`scoring.assess_requirements`, for any requirements file) places each package against the saved
+   statistics, computes its Risk Score and Treatment Priority, and ranks the packages. The `score` command and
+   the report are planned. It runs offline. The same `requirements.txt`, baseline, configuration and model version
    always give the same result.
 
 Refresh is manual, for example monthly. The target environment is defined in `config/target.json`.
@@ -97,7 +99,7 @@ belongs to the saved signals, and it never affects them.
 | Path | Content | In Git |
 |---|---|---|
 | `data/prepared/snapshot/` | The active snapshot | Yes |
-| `data/prepared/processed/` | Signals, statistics and run info of the active snapshot | Not yet |
+| `data/prepared/processed/` | Signals, statistics and run info of the active snapshot | Signals and statistics; not `run_info.json` |
 | `data/results/` | Results per project (planned) | Not decided |
 | `data/.cache/` | Raw responses, open and staged runs, trials, research archive | No |
 

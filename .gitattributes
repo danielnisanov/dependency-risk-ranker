@@ -1,1 +1,2 @@
 data/prepared/snapshot/** -text
+data/prepared/processed/** -text

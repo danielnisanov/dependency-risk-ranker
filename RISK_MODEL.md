@@ -1,7 +1,7 @@
 # Risk model: signal definitions
 
-What we measure and how each signal is normalized. How normalized signals combine into one score is
-**not decided yet**.
+What we measure, how each signal is normalized, and how the normalized signals become a Risk Score and a
+Treatment Priority.
 
 Dependency risk is the relative operational exposure of relying on a Python package in a defined
 target environment, based on PyPI metadata. It is not a probability of failure or a measure of quality.
@@ -150,6 +150,13 @@ Snapshot `20261125T141721Z`: 4,999 of 5,000 baseline packages and all 40 targets
   differ.
 - 10 of the 24 positive lags come from wheels that need a glibc newer than 2.28, so Lag depends on that
   assumption.
+- After normalization, Environment Lag and Distribution Status are nearly binary: a lag of one day scores
+  0.995, and the largest (2,523 days) 0.9998. Alone, either signal gives a Risk Score of at least 55.
+- The signals are not fully independent: half of the sdist-only packages are older than four years, so such
+  packages can be counted twice.
+- Vulnerability data covers only the version PyPI describes. For an older requirement candidate the status is
+  `UNKNOWN` (`futures`, `typing`), which is not "no vulnerabilities". An empty list is not proof of safety.
+- The Risk Score has no external validation: there are no data on real failures to calibrate it.
 - PyPI lists the `releases` key as deprecated. The assignment's endpoint still returns it, and we depend on it.
 
 ## 11. Normalization
@@ -174,3 +181,38 @@ Why this method (stage 7): it reads directly ("older than 99.8% of the baseline"
 ties without favouring them. The mid-rank percentile was rejected because it gives the most common, risk-free
 value a large score (Lag 0 would score 0.498). Rarity, `-ln` of the share at least as bad, keeps extremes
 apart but has no fixed scale; it remains an option for combining scores.
+
+## 12. Risk Score and Treatment Priority
+
+**Risk Score** = 100 x sqrt((L² + A² + D²) / 3), with L, A, D the normalized Environment Lag, Project Release
+Age and Distribution Status (section 11). Equal weights. Computed at full precision; rounding is for display.
+
+- It is a relative risk estimate from normalized signals. It is not a probability of failure, and not a
+  percentile of the combined score.
+- Root mean square: one extreme signal is not cancelled by low ones (1, 0, 0 scores 57.7; 0.5, 0.5, 0.5 scores
+  50), and every signal still contributes. It is never below the arithmetic mean and equals it when the three
+  scores are equal.
+
+| Coverage | When | Score |
+|---|---|---|
+| `FULL` (3/3) | All three scores exist | As above |
+| `PARTIAL` (2/3) | Lag is missing only because there is certainly no environment candidate | 100 x sqrt((A² + D²) / 2) |
+| `UNAVAILABLE` | Any other missing score: failed collection or extraction, uncertain candidate, missing data | None; the package is still listed |
+
+A partial score is not fully comparable with a full one: it rests on two signals, and one of them
+(`NO_CANDIDATE`) is already near the top. Missing values are never replaced by 0.
+
+**Treatment Priority** orders the packages; it never changes the Risk Score.
+
+1. `CRITICAL`: at least one critical finding (section 5): `NO_ENVIRONMENT_CANDIDATE`,
+   `NO_REQUIREMENT_CANDIDATE`, or `KNOWN_VULNERABILITY` for the requirement candidate. A vulnerability of
+   another version is not a finding, and `UNKNOWN` is not read as "none".
+2. `STANDARD`: everything else.
+
+Within each priority: packages with a score, highest first, then packages without one. Ties are broken by
+the normalized package name. The output keeps the raw values, normalized scores and findings next to the
+Risk Score.
+
+Why (stage 8): see NOTES.md for the experiment. The arithmetic mean gave the same ranking of the 40 packages
+but lets good results hide one extreme signal; the maximum ignores the other signals; weights other than equal
+would need data on real failures, which we do not have.

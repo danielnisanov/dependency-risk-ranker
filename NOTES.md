@@ -25,6 +25,23 @@ proposal does not make it mine.
 | 5 Full collection | 4,999 of 5,000 packages and all 40 targets. `aaaaaaaaa` (rank 3,892) returns HTTP 404, also after a resume. | Snapshot equals raw data for every package; loads without cache or network; damage detected |
 | 6 Data layout, baseline signals | One `data/` directory with one active Prepared Baseline. 5,000 records, 13 packages without a candidate, no uncertain candidate. | Byte-identical on Python 3.11 and 3.13; equals extraction from raw data for 400 random packages; compared with the spike; checksums unchanged by every move |
 | 7 Statistical analysis | Research: distributions, overlap, placement of the 40, normalization methods (report and script in `data/.cache/research_archive/statistical_analysis/`). Product: `statistics.json` and strict empirical percentiles. | Statistics from the baseline only. The 40 packages x 3 signals equal the research placement in all 120 cases. Rebuilding statistics extracts nothing. Identical file on Python 3.11 and 3.13. |
+| 8 Risk model | Risk Score (RMS of three normalized signals, equal weights, 0 to 100), FULL / PARTIAL / UNAVAILABLE coverage, Treatment Priority. Experiment: mean against RMS. | Scores of the 40 equal the experiment exactly; ranking repeatable; 566 tests on Python 3.11 and 3.13; injected bugs caught |
+
+Code review by ChatGPT (stage 8), three changes to `scoring.py`, all accepted by me:
+- A partial score now also requires a normalized Distribution Status. Before, `NO_CANDIDATE` with no baseline
+  statuses to place it against raised `TypeError`; it is now `UNAVAILABLE`. The extraction reports
+  `NO_CANDIDATE` only when there is certainly no environment candidate, so no further check was added.
+- `CRITICAL_FINDINGS` lists the three approved findings explicitly, so a finding added later for information
+  cannot change the priority by itself.
+- The `risk_score` docstring now states that all three scores are required and that it returns None otherwise.
+Three tests were added; the first fails with `TypeError` on the previous code. 566 tests pass on Python 3.11
+and 3.13, and the scores, coverage and ranking of the 40 packages are unchanged.
+
+End of stage 8: as decided, `baseline_signals.json` (3.1 MB) and `statistics.json` (28 KB) are now in Git, so a
+clean copy can score without computing anything. `run_info.json`, `data/.cache/` and the research archive stay
+local. A clean copy without cache or network loaded both files, reported them up to date, and ranked the 40
+packages identically, also with `core.autocrlf=true`. `.gitattributes` keeps the processed files byte-for-byte
+identical on checkout, like the snapshot.
 
 Estimates and measurements:
 
@@ -63,6 +80,11 @@ yanked counts did not change for any of them.
 | Three scored signals: Lag, Age, Distribution Status. Yanked Ratio and its counts are context only. No new signals. | Stage 7 data; simplicity and the time left | me, after Claude's recommendation |
 | Normalize with the strict empirical percentile, from the baseline only | Readable, bounded, ties handled; see RISK_MODEL.md section 11 | me, after Claude's recommendation |
 | Statistics in their own file, built from the saved signals; method name and version recorded | Rebuilding them never needs an extraction | me (requirement), Claude (design) |
+| Risk Score = 100 x RMS of L, A, D | One extreme signal must not be cancelled by good results elsewhere, and every signal still contributes | me |
+| Maximum rejected | It ignores the other signals and cannot show risk factors adding up | me |
+| Equal weights | Meaningful weights need research and data on real failures, which we do not have | me |
+| Risk Score and Treatment Priority are separate; critical findings order the packages but never change the score | A finding is a fact, not a degree | me |
+| Partial score (2/3) only when the environment candidate is certainly absent; otherwise no score, and the package is still listed | Missing data must never look like low risk | me |
 | Dependency risk is not scored, and dependencies are not counted | A count says nothing about quality | me and Claude |
 | No candidate and known vulnerabilities are critical findings, separate from the score | An average must not hide them | me |
 | Missing data is N/A or unknown, and failures are never incompatibility | A data problem is not a risk signal | me |
@@ -115,6 +137,25 @@ explicitly, and a test checks the severity order. `statistics.json` and every sc
 also found that `processing.py` reads `baseline_signals.json` more than once per run; I decided not to optimize
 it, because it does not affect the results and never causes a new extraction.
 
+## Stage 8 experiment: mean against RMS
+Script, numbers and report in `data/.cache/research_archive/aggregation/`. No decision yet.
+- **Alternatives**: arithmetic mean `(L + A + D) / 3` and root mean square `sqrt((L² + A² + D²) / 3)`, on the
+  three normalized scores. I rejected the maximum because it ignores the other signals and cannot show several
+  risk factors adding up.
+- **My reason for leaning to RMS**: one extreme signal deserves attention even when the others are low; a
+  serious problem in one dimension is not cancelled by good results in another. Statistical extremeness is
+  still not proof of real risk.
+- **Results**: identical ranking of the 40 (Spearman 1.0), because 37 of them have only one non-zero score. RMS
+  raises single-signal packages by about 1.73 (`pathlib` 0.33 to 0.58). In the baseline (4,986 packages)
+  Spearman is 0.99999, the top 100 are identical, and the largest move is 155 places: young sdist-only packages
+  fall below old wheel packages under RMS. Synthetic: (1, 0, 0) scores 0.333 under the mean and 0.577 under RMS,
+  above (0.5, 0.5, 0.5).
+- **Limits found**: Lag and Distribution Status are nearly binary after normalization. A one-day lag scores
+  0.995 and would move `flask` from 12th to 4th under either formula. This comes from the normalization of a
+  mostly-zero signal, not from the formula.
+- **Claude's recommendation**: RMS is suitable for the stated view, with raw values always shown next to the
+  score and the near-binary behaviour of Lag stated as a limit.
+
 ## Tried, not adopted
 - **Scoring experiment in the spike** (sample of 247): the mean of percentiles ranked `nose` 36th and `enum34` 23rd
   of 40; a rarity score (`-ln` of the share of the baseline that is at least as bad) ranked them 8th and 12th.
@@ -139,12 +180,10 @@ it, because it does not affect the results and never causes a new extraction.
   No snapshot selection.
 
 ## Open questions
-- Score formula and weights, and the effect of critical findings on the ranking. Avoid counting sdist-only and
-  old age twice, and avoid an average that hides one extreme signal.
-- Whether to report the glibc sensitivity of Lag.
-- Recommendation rules and output format.
+- Recommendation rules and output format (stage 9 and 10). The report should show raw values next to scores
+  and state the near-binary behaviour of Lag and its glibc sensitivity.
 - How scoring treats a partial snapshot, beyond explicit approval and showing the coverage.
-- Which processed files are committed (after stage 8), and whether the submitted `run_info.json` is.
+- Whether the submitted `run_info.json` is committed.
 
 ## AI mistakes caught
 Only real ones. Made by Claude in the desktop app unless stated otherwise.
@@ -164,5 +203,6 @@ Only real ones. Made by Claude in the desktop app unless stated otherwise.
 | A damaged file that could not be replaced was counted twice | Claude, reviewing its own code |
 | Said `aiohttp` 4.0 pre-releases were rejected only as pre-releases. They are also yanked. | A failing test |
 | Stage 7: a first classifier of lag causes matched "3.13" in `requires_python` text and called upper bounds exclusions, so the `pyside6` family looked Python-excluded instead of glibc-limited. Replaced by the product's own file rules. | Claude, because it contradicted the spike's glibc evidence |
+| Stage 8: a scoring test expected a sdist-only score of 0.75 in a five-package test baseline; the correct share is 3/5 = 0.6. Only the test was wrong. | The test failed on its first run |
 | Spike: unstated glibc 2.39, reference time before the download, two states mixed | Claude, when I asked for a detailed breakdown |
 | An early version of these notes credited me with a Claude proposal (Claude Code in VS Code) | Claude in the desktop app |
