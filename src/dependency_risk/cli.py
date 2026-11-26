@@ -4,14 +4,15 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import fetch, processing, snapshot
-from .config import ConfigError, load_target
+from . import fetch, processing, report, snapshot
+from .config import ConfigError, load_target, parse_requirements
 
 REQUIREMENTS = Path("requirements.txt")
 TARGET = Path("config/target.json")
 CACHE = Path("data/.cache")
 # The active Prepared Baseline: the snapshot and everything computed from it.
 PREPARED = Path("data/prepared")
+RESULTS = Path("data/results")
 # New snapshots wait here. Replacing the active one comes with the full refresh (planned).
 STAGING = CACHE / "staging"
 EXPECTED_ERRORS = (
@@ -60,7 +61,21 @@ def _parser() -> argparse.ArgumentParser:
         "process", help="compute the signals and statistics of the active baseline"
     )
     command.set_defaults(run=_process)
+
+    command = commands.add_parser("score", help="rank a requirements file and write the report; offline")
+    command.set_defaults(run=_score)
+    command.add_argument("--requirements", type=Path, default=REQUIREMENTS, help="default: requirements.txt")
+    command.add_argument("--output", type=Path, default=RESULTS, help="default: data/results")
     return parser
+
+
+def _score(args: argparse.Namespace) -> int:
+    target = load_target(TARGET)
+    data = snapshot.load(PREPARED / "snapshot")
+    requirements = parse_requirements(args.requirements.read_text(encoding="utf-8"))
+    result = report.analyze(data, target, PREPARED / "processed", args.requirements, requirements)
+    print(report.terminal(result, report.write(result, args.output)))
+    return 0
 
 
 def _process(args: argparse.Namespace) -> int:

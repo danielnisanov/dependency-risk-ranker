@@ -72,10 +72,22 @@ def recommend_requirements(
     count: int = 10,
 ) -> list[dict]:
     """One recommendation for each of the `count` highest ranked packages of any requirements file."""
+    return analyze(active, target, directory, requirements, count)[1]
+
+
+def analyze(
+    active: snapshot.Snapshot,
+    target: Target,
+    directory: Path,
+    requirements: Mapping[str, Requirement],
+    count: int = 10,
+) -> tuple[list[dict], list[dict]]:
+    """The full ranking and the recommendations for its first `count` packages, from one extraction."""
     statistics = processing.load_statistics(active, target, directory)
     texts = processing.load_recommendation_metadata(active, directory)
     extracted = snapshot.extract_required(active, target, requirements)
-    ranked = scoring.rank(scoring.assess(p, statistics) for p in extracted.values())[:count]
+    ranking = scoring.rank(scoring.assess(p, statistics) for p in extracted.values())
+    ranked = ranking[:count]
     names = [a["name"] for a in ranked]
     about = statements_about(names, texts)
     own = {name: own_statements(name, texts.get(name), texts) for name in names}
@@ -90,7 +102,7 @@ def recommend_requirements(
         )
         facts = gather_facts(signals, metadata.get(name), own[name], target, requirements.get(name))
         result.append(decide(assessment, signals, facts, alternatives))
-    return result
+    return ranking, result
 
 
 def own_statements(name: str, text: Mapping | None, known: Mapping) -> dict:

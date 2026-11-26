@@ -1,0 +1,1757 @@
+{
+  "schema_version": 1,
+  "title": "Which of my dependencies will ruin my weekend?",
+  "requirements": {
+    "file": "requirements.txt",
+    "sha256": "08a57a6ca34933b176991afe8b14d74e1358b5f1ee0957603a5cfbf7a562c46f",
+    "packages": 40
+  },
+  "target": {
+    "python_implementation": "CPython",
+    "operating_system": "linux",
+    "architecture": "x86_64",
+    "libc": "glibc",
+    "python_version": "3.12.0",
+    "libc_version": "2.28"
+  },
+  "snapshot": {
+    "snapshot_id": "20261125T141721Z",
+    "status": "PARTIAL",
+    "reference_time": "2026-11-25T14:17:21.186199+00:00",
+    "baseline_coverage": {
+      "requested": 5000,
+      "failed": 1,
+      "not_attempted": 0,
+      "collected": 4999,
+      "ratio": 0.9998
+    },
+    "failures": [
+      {
+        "name": "aaaaaaaaa",
+        "reason": "HTTP 404",
+        "attempts": 1,
+        "in_baseline": true,
+        "is_target": false
+      }
+    ]
+  },
+  "summary": {
+    "assessed": 40,
+    "score_coverage": {
+      "FULL": 40,
+      "PARTIAL": 0,
+      "UNAVAILABLE": 0
+    },
+    "critical": 1,
+    "attention": [
+      {
+        "rank": 1,
+        "name": "pycrypto",
+        "findings": [
+          "KNOWN_VULNERABILITY"
+        ],
+        "recommendation": "Evaluate replacing with pycryptodome"
+      }
+    ]
+  },
+  "ranking": [
+    {
+      "rank": 1,
+      "name": "pycrypto",
+      "priority": "CRITICAL",
+      "risk_score": 79.6225816918954,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [
+        "KNOWN_VULNERABILITY"
+      ],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 4541,
+        "distribution_status": "SDIST_ONLY"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.9981996399279855,
+        "distribution_status": 0.9515903180636127
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "2.6.1",
+      "environment_candidate": "2.6.1",
+      "requirement_candidate": "2.6.1",
+      "vulnerability_status": "REPORTED",
+      "vulnerabilities": [
+        [
+          "CVE-2013-7459",
+          "GHSA-cq27-v7xp-c356",
+          "PYSEC-2017-94"
+        ],
+        [
+          "CVE-2018-6594",
+          "GHSA-6528-wvf6-f6qg",
+          "PYSEC-2018-97"
+        ]
+      ],
+      "requirement": ">=2.6"
+    },
+    {
+      "rank": 2,
+      "name": "typing",
+      "priority": "STANDARD",
+      "risk_score": 96.396434213657,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 291,
+        "project_release_age_days": 2033,
+        "distribution_status": "SDIST_ONLY"
+      },
+      "normalized": {
+        "environment_lag_days": 0.9975932611311673,
+        "project_release_age_days": 0.9417883576715343,
+        "distribution_status": 0.9515903180636127
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "3.10.0.0",
+      "environment_candidate": "3.7.4.3",
+      "requirement_candidate": "3.7.4.3",
+      "vulnerability_status": "UNKNOWN",
+      "vulnerabilities": [],
+      "requirement": null
+    },
+    {
+      "rank": 3,
+      "name": "futures",
+      "priority": "STANDARD",
+      "risk_score": 95.23970038151954,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 2450,
+        "project_release_age_days": 1485,
+        "distribution_status": "SDIST_ONLY"
+      },
+      "normalized": {
+        "environment_lag_days": 0.9995988768551946,
+        "project_release_age_days": 0.9035807161432287,
+        "distribution_status": 0.9515903180636127
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "3.4.0",
+      "environment_candidate": "3.0.5",
+      "requirement_candidate": "3.0.5",
+      "vulnerability_status": "UNKNOWN",
+      "vulnerabilities": [],
+      "requirement": null
+    },
+    {
+      "rank": 4,
+      "name": "pathlib",
+      "priority": "STANDARD",
+      "risk_score": 57.60798445124732,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 4465,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.9977995599119824,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "1.0.1",
+      "environment_candidate": "1.0.1",
+      "requirement_candidate": "1.0.1",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": null
+    },
+    {
+      "rank": 5,
+      "name": "nose",
+      "priority": "STANDARD",
+      "risk_score": 57.4924912987789,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 4194,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.9957991598319664,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "1.3.7",
+      "environment_candidate": "1.3.7",
+      "requirement_candidate": "1.3.7",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": null
+    },
+    {
+      "rank": 6,
+      "name": "enum34",
+      "priority": "STANDARD",
+      "risk_score": 55.60995291354367,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 2450,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.9631926385277055,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "1.1.10",
+      "environment_candidate": "1.1.10",
+      "requirement_candidate": "1.1.10",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": null
+    },
+    {
+      "rank": 7,
+      "name": "six",
+      "priority": "STANDARD",
+      "risk_score": 46.151063726380166,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 720,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.7993598719743948,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "1.17.0",
+      "environment_candidate": "1.17.0",
+      "requirement_candidate": "1.17.0",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": null
+    },
+    {
+      "rank": 8,
+      "name": "mock",
+      "priority": "STANDARD",
+      "risk_score": 45.28486508286703,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 632,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.7843568713742749,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "5.2.0",
+      "environment_candidate": "5.2.0",
+      "requirement_candidate": "5.2.0",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=4.0"
+    },
+    {
+      "rank": 9,
+      "name": "jinja2",
+      "priority": "STANDARD",
+      "risk_score": 45.23866782187966,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 629,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.7835567113422685,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "3.1.6",
+      "environment_candidate": "3.1.6",
+      "requirement_candidate": "3.1.6",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=3.0"
+    },
+    {
+      "rank": 10,
+      "name": "retrying",
+      "priority": "STANDARD",
+      "risk_score": 42.75556504380866,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 479,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.7405481096219244,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "1.4.2",
+      "environment_candidate": "1.4.2",
+      "requirement_candidate": "1.4.2",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=1.3"
+    },
+    {
+      "rank": 11,
+      "name": "arrow",
+      "priority": "STANDARD",
+      "risk_score": 41.346548583693945,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 402,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.7161432286457291,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "1.4.0",
+      "environment_candidate": "1.4.0",
+      "requirement_candidate": "1.4.0",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=1.0"
+    },
+    {
+      "rank": 12,
+      "name": "flask",
+      "priority": "STANDARD",
+      "risk_score": 38.262881412787166,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 279,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.6627325465093019,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "3.1.3",
+      "environment_candidate": "3.1.3",
+      "requirement_candidate": "3.1.3",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=2.0"
+    },
+    {
+      "rank": 13,
+      "name": "requests",
+      "priority": "STANDARD",
+      "risk_score": 35.2947073943488,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 194,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.6113222644528906,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "2.34.2",
+      "environment_candidate": "2.34.2",
+      "requirement_candidate": "2.34.2",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=2.25"
+    },
+    {
+      "rank": 14,
+      "name": "beautifulsoup4",
+      "priority": "STANDARD",
+      "risk_score": 34.18597313065198,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 170,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.592118423684737,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "4.15.0",
+      "environment_candidate": "4.15.0",
+      "requirement_candidate": "4.15.0",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=4.10"
+    },
+    {
+      "rank": 15,
+      "name": "httpx",
+      "priority": "STANDARD",
+      "risk_score": 29.346810042225226,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 85,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.5083016603320664,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "0.28.1",
+      "environment_candidate": "0.28.1",
+      "requirement_candidate": "0.28.1",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=0.23"
+    },
+    {
+      "rank": 16,
+      "name": "lxml",
+      "priority": "STANDARD",
+      "risk_score": 29.162020998275757,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 83,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.5051010202040408,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "6.1.3",
+      "environment_candidate": "6.1.3",
+      "requirement_candidate": "6.1.3",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=4.6"
+    },
+    {
+      "rank": 17,
+      "name": "psycopg2-binary",
+      "priority": "STANDARD",
+      "risk_score": 28.411315507231034,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 76,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.4920984196839368,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "2.9.13",
+      "environment_candidate": "2.9.13",
+      "requirement_candidate": "2.9.13",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=2.9"
+    },
+    {
+      "rank": 18,
+      "name": "tqdm",
+      "priority": "STANDARD",
+      "risk_score": 28.33047030050314,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 75,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.4906981396279256,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "4.70.1",
+      "environment_candidate": "4.70.1",
+      "requirement_candidate": "4.70.1",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=4.60"
+    },
+    {
+      "rank": 19,
+      "name": "pyjwt",
+      "priority": "STANDARD",
+      "risk_score": 26.447931915267915,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 57,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.45809161832366474,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "2.15.1",
+      "environment_candidate": "2.15.1",
+      "requirement_candidate": "2.15.1",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=2.0"
+    },
+    {
+      "rank": 20,
+      "name": "cryptography",
+      "priority": "STANDARD",
+      "risk_score": 26.101452457862656,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 55,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.4520904180836167,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "50.0.2",
+      "environment_candidate": "50.0.2",
+      "requirement_candidate": "50.0.2",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=3.4"
+    },
+    {
+      "rank": 21,
+      "name": "tenacity",
+      "priority": "STANDARD",
+      "risk_score": 24.65778805200742,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 49,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.4270854170834167,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "9.2.1",
+      "environment_candidate": "9.2.1",
+      "requirement_candidate": "9.2.1",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=8.0"
+    },
+    {
+      "rank": 22,
+      "name": "aiohttp",
+      "priority": "STANDARD",
+      "risk_score": 23.941730506703223,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 45,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.4146829365873175,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "3.14.5",
+      "environment_candidate": "3.14.5",
+      "requirement_candidate": "3.14.5",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=3.8"
+    },
+    {
+      "rank": 23,
+      "name": "pendulum",
+      "priority": "STANDARD",
+      "risk_score": 23.39891269010166,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 43,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.4052810562112423,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "3.3.0",
+      "environment_candidate": "3.3.0",
+      "requirement_candidate": "3.3.0",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=2.1"
+    },
+    {
+      "rank": 24,
+      "name": "pillow",
+      "priority": "STANDARD",
+      "risk_score": 22.659756514303776,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 39,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.39247849569913984,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "13.0.0",
+      "environment_candidate": "13.0.0",
+      "requirement_candidate": "13.0.0",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=9.0"
+    },
+    {
+      "rank": 25,
+      "name": "alembic",
+      "priority": "STANDARD",
+      "risk_score": 21.527923620113274,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 34,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.372874574914983,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "1.20.1",
+      "environment_candidate": "1.20.1",
+      "requirement_candidate": "1.20.1",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=1.7"
+    },
+    {
+      "rank": 26,
+      "name": "pytz",
+      "priority": "STANDARD",
+      "risk_score": 19.044820842042267,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 27,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.32986597319463895,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "2026.6",
+      "environment_candidate": "2026.6",
+      "requirement_candidate": "2026.6",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": null
+    },
+    {
+      "rank": 27,
+      "name": "python-dateutil",
+      "priority": "STANDARD",
+      "risk_score": 17.6473536971744,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 24,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.3056611322264453,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "4.0.0",
+      "environment_candidate": "4.0.0",
+      "requirement_candidate": "4.0.0",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=2.8"
+    },
+    {
+      "rank": 28,
+      "name": "marshmallow",
+      "priority": "STANDARD",
+      "risk_score": 16.376929020021787,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 21,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.28365673134626923,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "4.4.0",
+      "environment_candidate": "4.4.0",
+      "requirement_candidate": "4.4.0",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=3.14"
+    },
+    {
+      "rank": 29,
+      "name": "pandas",
+      "priority": "STANDARD",
+      "risk_score": 15.603124898483383,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 20,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.270254050810162,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "3.1.1",
+      "environment_candidate": "3.1.1",
+      "requirement_candidate": "3.1.1",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=1.3"
+    },
+    {
+      "rank": 30,
+      "name": "celery",
+      "priority": "STANDARD",
+      "risk_score": 15.106504342869185,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 19,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.2616523304660932,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "5.7.0",
+      "environment_candidate": "5.7.0",
+      "requirement_candidate": "5.7.0",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=5.0"
+    },
+    {
+      "rank": 31,
+      "name": "click",
+      "priority": "STANDARD",
+      "risk_score": 14.794672831204453,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 18,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.25625125025005,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "8.5.1",
+      "environment_candidate": "8.5.1",
+      "requirement_candidate": "8.5.1",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=8.0"
+    },
+    {
+      "rank": 32,
+      "name": "simplejson",
+      "priority": "STANDARD",
+      "risk_score": 13.050726228931328,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 14,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.22604520904180836,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "4.3.0",
+      "environment_candidate": "4.3.0",
+      "requirement_candidate": "4.3.0",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=3.17"
+    },
+    {
+      "rank": 33,
+      "name": "loguru",
+      "priority": "STANDARD",
+      "risk_score": 12.554105673317128,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 13,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.21744348869773955,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "0.8.0",
+      "environment_candidate": "0.8.0",
+      "requirement_candidate": "0.8.0",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=0.5"
+    },
+    {
+      "rank": 34,
+      "name": "gunicorn",
+      "priority": "STANDARD",
+      "risk_score": 11.803400182272405,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 12,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.20444088817763553,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "27.0.1",
+      "environment_candidate": "27.0.1",
+      "requirement_candidate": "27.0.1",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=20.0"
+    },
+    {
+      "rank": 35,
+      "name": "numpy",
+      "priority": "STANDARD",
+      "risk_score": 10.35973577641717,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 9,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.1794358871774355,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "2.5.5",
+      "environment_candidate": "2.5.5",
+      "requirement_candidate": "2.5.5",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=1.21"
+    },
+    {
+      "rank": 36,
+      "name": "sqlalchemy",
+      "priority": "STANDARD",
+      "risk_score": 8.962268631549303,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 8,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.15523104620924186,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "2.1.9",
+      "environment_candidate": "2.1.9",
+      "requirement_candidate": "2.1.9",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=1.4"
+    },
+    {
+      "rank": 37,
+      "name": "pydantic",
+      "priority": "STANDARD",
+      "risk_score": 7.356913812238281,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 6,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.1274254850970194,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "2.14.4",
+      "environment_candidate": "2.14.4",
+      "requirement_candidate": "2.14.4",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=1.10"
+    },
+    {
+      "rank": 38,
+      "name": "pyyaml",
+      "priority": "STANDARD",
+      "risk_score": 5.2664877525598985,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 4,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.09121824364872974,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "6.0.4",
+      "environment_candidate": "6.0.4",
+      "requirement_candidate": "6.0.4",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=5.4"
+    },
+    {
+      "rank": 39,
+      "name": "redis",
+      "priority": "STANDARD",
+      "risk_score": 3.6957808789894027,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 2,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.0640128025605121,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "8.2.0",
+      "environment_candidate": "8.2.0",
+      "requirement_candidate": "8.2.0",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=4.0"
+    },
+    {
+      "rank": 40,
+      "name": "boto3",
+      "priority": "STANDARD",
+      "risk_score": 0.0,
+      "score_coverage": "FULL",
+      "signals_used": "3/3",
+      "unavailable_reason": null,
+      "findings": [],
+      "raw": {
+        "environment_lag_days": 0,
+        "project_release_age_days": 0,
+        "distribution_status": "COMPATIBLE_WHEEL"
+      },
+      "normalized": {
+        "environment_lag_days": 0.0,
+        "project_release_age_days": 0.0,
+        "distribution_status": 0.0
+      },
+      "status": "OK",
+      "failure": null,
+      "latest_eligible_release": "1.44.11",
+      "environment_candidate": "1.44.11",
+      "requirement_candidate": "1.44.11",
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "requirement": ">=1.20"
+    }
+  ],
+  "recommendations": [
+    {
+      "rank": 1,
+      "name": "pycrypto",
+      "priority": "CRITICAL",
+      "risk_score": 79.6225816918954,
+      "score_coverage": "FULL",
+      "findings": [
+        "KNOWN_VULNERABILITY"
+      ],
+      "action": "REVIEW",
+      "target": null,
+      "addresses": "KNOWN_VULNERABILITY",
+      "recommendation": "Evaluate replacing with pycryptodome",
+      "explanation": "2 reported vulnerabilities in 2.6.1 (CVE-2013-7459, CVE-2018-6594), with no listed fix. pycryptodome has a Risk Score of 3.7 vs. 79.6, no critical findings and a compatible wheel. A third party (urllib3-future) says it can replace the package. Before switching: verify API compatibility.",
+      "remaining_findings": [
+        "KNOWN_VULNERABILITY"
+      ],
+      "vulnerability_status": "REPORTED",
+      "vulnerabilities": [
+        [
+          "CVE-2013-7459",
+          "GHSA-cq27-v7xp-c356",
+          "PYSEC-2017-94"
+        ],
+        [
+          "CVE-2018-6594",
+          "GHSA-6528-wvf6-f6qg",
+          "PYSEC-2018-97"
+        ]
+      ],
+      "drivers": {
+        "environment_lag_days": {
+          "raw": 0,
+          "normalized": 0.0,
+          "share": 0.0
+        },
+        "project_release_age_days": {
+          "raw": 4541,
+          "normalized": 0.9981996399279855,
+          "share": 0.5238911388882641
+        },
+        "distribution_status": {
+          "raw": "SDIST_ONLY",
+          "normalized": 0.9515903180636127,
+          "share": 0.47610886111173584
+        }
+      },
+      "versions": {
+        "latest_eligible": "2.6.1",
+        "environment_candidate": "2.6.1",
+        "requirement_candidate": "2.6.1",
+        "requirement": ">=2.6"
+      },
+      "evidence": [],
+      "alternatives": [
+        {
+          "name": "pycryptodome",
+          "summary": "Self-contained cryptographic library for Python, classical and post-quantum",
+          "evidence": [
+            {
+              "alternative": "pycryptodome",
+              "type": "THIRD_PARTY",
+              "source": "urllib3-future",
+              "text": "- [PyCryptodome](https://www.pycryptodome.org/) can act as a drop-in replacement for PyCrypto through the `Crypto` namespace, while PyCryptodomex provides an isolated `Cryptodome` namespace."
+            },
+            {
+              "alternative": "pycryptodome",
+              "type": "FORK",
+              "source": "pycryptodomex",
+              "text": "PyCryptodome is a fork of PyCrypto."
+            }
+          ],
+          "strongest_evidence": "THIRD_PARTY",
+          "priority": "STANDARD",
+          "risk_score": 3.6957808789894027,
+          "score_coverage": "FULL",
+          "raw": {
+            "environment_lag_days": 0,
+            "project_release_age_days": 2,
+            "distribution_status": "COMPATIBLE_WHEEL"
+          },
+          "normalized": {
+            "environment_lag_days": 0.0,
+            "project_release_age_days": 0.0640128025605121,
+            "distribution_status": 0.0
+          },
+          "findings": [],
+          "vulnerability_status": "NONE_REPORTED",
+          "environment_candidate": "4.6.0",
+          "status": "TO_REVIEW",
+          "reason": "it has no critical findings, unlike the original; the relation is only stated by a third party or as a fork"
+        }
+      ],
+      "texts_available": true,
+      "caveat": "Installed versions and how the code uses the package are unknown: check imports and behaviour before changing the dependency. Nothing is changed automatically."
+    },
+    {
+      "rank": 2,
+      "name": "typing",
+      "priority": "STANDARD",
+      "risk_score": 96.396434213657,
+      "score_coverage": "FULL",
+      "findings": [],
+      "action": "REMOVE",
+      "target": "standard library",
+      "addresses": "environment_lag_days",
+      "recommendation": "Remove and use the standard library",
+      "explanation": "Part of the standard library since Python 3.5, by its own description; the target is Python 3.12. Verify that the code uses only what the standard library provides before removing the dependency.",
+      "remaining_findings": [],
+      "vulnerability_status": "UNKNOWN",
+      "vulnerabilities": [],
+      "drivers": {
+        "environment_lag_days": {
+          "raw": 291,
+          "normalized": 0.9975932611311673,
+          "share": 0.3569963865268668
+        },
+        "project_release_age_days": {
+          "raw": 2033,
+          "normalized": 0.9417883576715343,
+          "share": 0.318173086962757
+        },
+        "distribution_status": {
+          "raw": "SDIST_ONLY",
+          "normalized": 0.9515903180636127,
+          "share": 0.3248305265103762
+        }
+      },
+      "versions": {
+        "latest_eligible": "3.10.0.0",
+        "environment_candidate": "3.7.4.3",
+        "requirement_candidate": "3.7.4.3",
+        "requirement": ""
+      },
+      "evidence": [
+        {
+          "kind": "standard_library",
+          "text": "NOTE: in Python 3.5 and later, the typing module lives in the stdlib, and installing this package has NO EFFECT, because stdlib takes higher precedence than the installation directory.",
+          "python": "3.5",
+          "module": null
+        }
+      ],
+      "alternatives": [],
+      "texts_available": true,
+      "caveat": "Installed versions and how the code uses the package are unknown: check imports and behaviour before changing the dependency. Nothing is changed automatically."
+    },
+    {
+      "rank": 3,
+      "name": "futures",
+      "priority": "STANDARD",
+      "risk_score": 95.23970038151954,
+      "score_coverage": "FULL",
+      "findings": [],
+      "action": "REMOVE",
+      "target": "standard library",
+      "addresses": "environment_lag_days",
+      "recommendation": "Remove and use the standard library",
+      "explanation": "Part of the standard library since Python 3, by its own description; the target is Python 3.12. Verify that the code uses only what the standard library provides before removing the dependency.",
+      "remaining_findings": [],
+      "vulnerability_status": "UNKNOWN",
+      "vulnerabilities": [],
+      "drivers": {
+        "environment_lag_days": {
+          "raw": 2450,
+          "normalized": 0.9995988768551946,
+          "share": 0.36719285617376296
+        },
+        "project_release_age_days": {
+          "raw": 1485,
+          "normalized": 0.9035807161432287,
+          "share": 0.30003824186246353
+        },
+        "distribution_status": {
+          "raw": "SDIST_ONLY",
+          "normalized": 0.9515903180636127,
+          "share": 0.33276890196377346
+        }
+      },
+      "versions": {
+        "latest_eligible": "3.4.0",
+        "environment_candidate": "3.0.5",
+        "requirement_candidate": "3.0.5",
+        "requirement": ""
+      },
+      "evidence": [
+        {
+          "kind": "standard_library",
+          "text": "Python 3 users should not attempt to install it, since the package is already included in the standard library.",
+          "python": "3",
+          "module": null
+        },
+        {
+          "kind": "backport",
+          "text": "Backport of the concurrent.futures package from Python 3",
+          "python": "3"
+        }
+      ],
+      "alternatives": [],
+      "texts_available": true,
+      "caveat": "Installed versions and how the code uses the package are unknown: check imports and behaviour before changing the dependency. Nothing is changed automatically."
+    },
+    {
+      "rank": 4,
+      "name": "pathlib",
+      "priority": "STANDARD",
+      "risk_score": 57.60798445124732,
+      "score_coverage": "FULL",
+      "findings": [],
+      "action": "REMOVE",
+      "target": "standard library",
+      "addresses": "project_release_age_days",
+      "recommendation": "Remove and use the standard library",
+      "explanation": "Part of the standard library since Python 3.4, by its own description; the target is Python 3.12. Verify that the code uses only what the standard library provides before removing the dependency.",
+      "remaining_findings": [],
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "drivers": {
+        "environment_lag_days": {
+          "raw": 0,
+          "normalized": 0.0,
+          "share": 0.0
+        },
+        "project_release_age_days": {
+          "raw": 4465,
+          "normalized": 0.9977995599119824,
+          "share": 1.0
+        },
+        "distribution_status": {
+          "raw": "COMPATIBLE_WHEEL",
+          "normalized": 0.0,
+          "share": 0.0
+        }
+      },
+      "versions": {
+        "latest_eligible": "1.0.1",
+        "environment_candidate": "1.0.1",
+        "requirement_candidate": "1.0.1",
+        "requirement": ""
+      },
+      "evidence": [
+        {
+          "kind": "standard_library",
+          "text": "In Python 3.4, pathlib is now part of the standard library.",
+          "python": "3.4",
+          "module": null
+        },
+        {
+          "kind": "unmaintained",
+          "text": "**Attention:** this backport module isn't maintained anymore."
+        }
+      ],
+      "alternatives": [
+        {
+          "name": "pathlib2",
+          "summary": "Object-oriented filesystem paths",
+          "evidence": [
+            {
+              "alternative": "pathlib2",
+              "type": "ORIGINAL_PUBLISHER",
+              "source": "pathlib",
+              "text": "If you want to report issues or contribute patches, please consider the `pathlib2 <https://pypi.python.org/pypi/pathlib2/>`_ project instead."
+            }
+          ],
+          "strongest_evidence": "ORIGINAL_PUBLISHER",
+          "priority": "STANDARD",
+          "risk_score": 53.25389260318792,
+          "score_coverage": "FULL",
+          "raw": {
+            "environment_lag_days": 0,
+            "project_release_age_days": 1748,
+            "distribution_status": "COMPATIBLE_WHEEL"
+          },
+          "normalized": {
+            "environment_lag_days": 0.0,
+            "project_release_age_days": 0.9223844768953791,
+            "distribution_status": 0.0
+          },
+          "findings": [],
+          "vulnerability_status": "NONE_REPORTED",
+          "environment_candidate": "2.3.7.post1",
+          "status": "RECOMMENDED",
+          "reason": "lower Risk Score (53.3 against 57.6)"
+        }
+      ],
+      "texts_available": true,
+      "caveat": "Installed versions and how the code uses the package are unknown: check imports and behaviour before changing the dependency. Nothing is changed automatically."
+    },
+    {
+      "rank": 5,
+      "name": "nose",
+      "priority": "STANDARD",
+      "risk_score": 57.4924912987789,
+      "score_coverage": "FULL",
+      "findings": [],
+      "action": "DO_NOTHING",
+      "target": null,
+      "addresses": "project_release_age_days",
+      "recommendation": "Retain for now",
+      "explanation": "Compatible distribution metadata, but no release in 4194 days, older than 99.5% of the baseline. No metadata evidence supports a specific replacement or version change. Runtime compatibility has not been verified.",
+      "remaining_findings": [],
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "drivers": {
+        "environment_lag_days": {
+          "raw": 0,
+          "normalized": 0.0,
+          "share": 0.0
+        },
+        "project_release_age_days": {
+          "raw": 4194,
+          "normalized": 0.9957991598319664,
+          "share": 1.0
+        },
+        "distribution_status": {
+          "raw": "COMPATIBLE_WHEEL",
+          "normalized": 0.0,
+          "share": 0.0
+        }
+      },
+      "versions": {
+        "latest_eligible": "1.3.7",
+        "environment_candidate": "1.3.7",
+        "requirement_candidate": "1.3.7",
+        "requirement": ""
+      },
+      "evidence": [],
+      "alternatives": [],
+      "texts_available": true,
+      "caveat": "Installed versions and how the code uses the package are unknown: check imports and behaviour before changing the dependency. Nothing is changed automatically."
+    },
+    {
+      "rank": 6,
+      "name": "enum34",
+      "priority": "STANDARD",
+      "risk_score": 55.60995291354367,
+      "score_coverage": "FULL",
+      "findings": [],
+      "action": "REVIEW",
+      "target": null,
+      "addresses": "project_release_age_days",
+      "recommendation": "Review dependency necessity",
+      "explanation": "A backport of Python 3.4 functionality, by its summary, so it may be redundant on Python 3.12. Check whether the code relies on package-specific behaviour.",
+      "remaining_findings": [],
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "drivers": {
+        "environment_lag_days": {
+          "raw": 0,
+          "normalized": 0.0,
+          "share": 0.0
+        },
+        "project_release_age_days": {
+          "raw": 2450,
+          "normalized": 0.9631926385277055,
+          "share": 1.0
+        },
+        "distribution_status": {
+          "raw": "COMPATIBLE_WHEEL",
+          "normalized": 0.0,
+          "share": 0.0
+        }
+      },
+      "versions": {
+        "latest_eligible": "1.1.10",
+        "environment_candidate": "1.1.10",
+        "requirement_candidate": "1.1.10",
+        "requirement": ""
+      },
+      "evidence": [
+        {
+          "kind": "backport",
+          "text": "Python 3.4 Enum backported to 3.3, 3.2, 3.1, 2.7, 2.6, 2.5, and 2.4",
+          "python": "3.4"
+        }
+      ],
+      "alternatives": [],
+      "texts_available": true,
+      "caveat": "Installed versions and how the code uses the package are unknown: check imports and behaviour before changing the dependency. Nothing is changed automatically."
+    },
+    {
+      "rank": 7,
+      "name": "six",
+      "priority": "STANDARD",
+      "risk_score": 46.151063726380166,
+      "score_coverage": "FULL",
+      "findings": [],
+      "action": "DO_NOTHING",
+      "target": null,
+      "addresses": "project_release_age_days",
+      "recommendation": "Retain for now",
+      "explanation": "Compatible distribution metadata, but no release in 720 days, older than 79.9% of the baseline. No metadata evidence supports a specific replacement or version change. Runtime compatibility has not been verified.",
+      "remaining_findings": [],
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "drivers": {
+        "environment_lag_days": {
+          "raw": 0,
+          "normalized": 0.0,
+          "share": 0.0
+        },
+        "project_release_age_days": {
+          "raw": 720,
+          "normalized": 0.7993598719743948,
+          "share": 1.0
+        },
+        "distribution_status": {
+          "raw": "COMPATIBLE_WHEEL",
+          "normalized": 0.0,
+          "share": 0.0
+        }
+      },
+      "versions": {
+        "latest_eligible": "1.17.0",
+        "environment_candidate": "1.17.0",
+        "requirement_candidate": "1.17.0",
+        "requirement": ""
+      },
+      "evidence": [],
+      "alternatives": [],
+      "texts_available": true,
+      "caveat": "Installed versions and how the code uses the package are unknown: check imports and behaviour before changing the dependency. Nothing is changed automatically."
+    },
+    {
+      "rank": 8,
+      "name": "mock",
+      "priority": "STANDARD",
+      "risk_score": 45.28486508286703,
+      "score_coverage": "FULL",
+      "findings": [],
+      "action": "REMOVE",
+      "target": "unittest.mock",
+      "addresses": "project_release_age_days",
+      "recommendation": "Migrate to unittest.mock",
+      "explanation": "Part of the standard library since Python 3.3, by its own description; the target is Python 3.12. Update imports to unittest.mock and verify the functionality the code uses before removing the dependency.",
+      "remaining_findings": [],
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "drivers": {
+        "environment_lag_days": {
+          "raw": 0,
+          "normalized": 0.0,
+          "share": 0.0
+        },
+        "project_release_age_days": {
+          "raw": 632,
+          "normalized": 0.7843568713742749,
+          "share": 1.0
+        },
+        "distribution_status": {
+          "raw": "COMPATIBLE_WHEEL",
+          "normalized": 0.0,
+          "share": 0.0
+        }
+      },
+      "versions": {
+        "latest_eligible": "5.2.0",
+        "environment_candidate": "5.2.0",
+        "requirement_candidate": "5.2.0",
+        "requirement": ">=4.0"
+      },
+      "evidence": [
+        {
+          "kind": "standard_library",
+          "text": "mock is now part of the Python standard library, available as `unittest.mock <https://docs.python.org/dev/library/unittest.mock.html>`_ in Python 3.3 onwards.",
+          "python": "3.3",
+          "module": "unittest.mock"
+        },
+        {
+          "kind": "backport",
+          "text": "Rolling backport of unittest.mock for all Pythons",
+          "python": null
+        }
+      ],
+      "alternatives": [],
+      "texts_available": true,
+      "caveat": "Installed versions and how the code uses the package are unknown: check imports and behaviour before changing the dependency. Nothing is changed automatically."
+    },
+    {
+      "rank": 9,
+      "name": "jinja2",
+      "priority": "STANDARD",
+      "risk_score": 45.23866782187966,
+      "score_coverage": "FULL",
+      "findings": [],
+      "action": "DO_NOTHING",
+      "target": null,
+      "addresses": "project_release_age_days",
+      "recommendation": "Retain for now",
+      "explanation": "Compatible distribution metadata, but no release in 629 days, older than 78.3% of the baseline. No metadata evidence supports a specific replacement or version change. Runtime compatibility has not been verified.",
+      "remaining_findings": [],
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "drivers": {
+        "environment_lag_days": {
+          "raw": 0,
+          "normalized": 0.0,
+          "share": 0.0
+        },
+        "project_release_age_days": {
+          "raw": 629,
+          "normalized": 0.7835567113422685,
+          "share": 1.0
+        },
+        "distribution_status": {
+          "raw": "COMPATIBLE_WHEEL",
+          "normalized": 0.0,
+          "share": 0.0
+        }
+      },
+      "versions": {
+        "latest_eligible": "3.1.6",
+        "environment_candidate": "3.1.6",
+        "requirement_candidate": "3.1.6",
+        "requirement": ">=3.0"
+      },
+      "evidence": [],
+      "alternatives": [],
+      "texts_available": true,
+      "caveat": "Installed versions and how the code uses the package are unknown: check imports and behaviour before changing the dependency. Nothing is changed automatically."
+    },
+    {
+      "rank": 10,
+      "name": "retrying",
+      "priority": "STANDARD",
+      "risk_score": 42.75556504380866,
+      "score_coverage": "FULL",
+      "findings": [],
+      "action": "DO_NOTHING",
+      "target": null,
+      "addresses": "project_release_age_days",
+      "recommendation": "Retain for now",
+      "explanation": "Compatible distribution metadata, but no release in 479 days, older than 74.0% of the baseline. No metadata evidence supports a specific replacement or version change. Runtime compatibility has not been verified.",
+      "remaining_findings": [],
+      "vulnerability_status": "NONE_REPORTED",
+      "vulnerabilities": [],
+      "drivers": {
+        "environment_lag_days": {
+          "raw": 0,
+          "normalized": 0.0,
+          "share": 0.0
+        },
+        "project_release_age_days": {
+          "raw": 479,
+          "normalized": 0.7405481096219244,
+          "share": 1.0
+        },
+        "distribution_status": {
+          "raw": "COMPATIBLE_WHEEL",
+          "normalized": 0.0,
+          "share": 0.0
+        }
+      },
+      "versions": {
+        "latest_eligible": "1.4.2",
+        "environment_candidate": "1.4.2",
+        "requirement_candidate": "1.4.2",
+        "requirement": ">=1.3"
+      },
+      "evidence": [],
+      "alternatives": [],
+      "texts_available": true,
+      "caveat": "Installed versions and how the code uses the package are unknown: check imports and behaviour before changing the dependency. Nothing is changed automatically."
+    }
+  ]
+}

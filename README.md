@@ -3,8 +3,8 @@
 Ranks the 40 packages in `requirements.txt` by risk, relative to the top 5,000 PyPI packages, and
 recommends an action for the 10 riskiest.
 
-**Status:** fetching, snapshots, baseline signals, normalization, the Risk Score and recommendations are
-implemented. The report and the `score` command are not.
+**Status:** fetching, snapshots, baseline signals, normalization, the Risk Score, recommendations and the
+report (`score` command) are implemented.
 
 ## Assignment requirements
 - Package data only from `https://pypi.org/pypi/<name>/json`. No API key, no scraping.
@@ -24,9 +24,9 @@ everything computed from it.
 2. `process` computes the signals of the active baseline's 5,000 packages and their statistics once and saves
    them. Offline.
 3. Scoring (`scoring.assess_requirements`, for any requirements file) places each package against the saved
-   statistics, computes its Risk Score and Treatment Priority, and ranks the packages. The `score` command and
-   the report are planned. It runs offline. The same `requirements.txt`, baseline, configuration and model version
-   always give the same result.
+   statistics, computes its Risk Score and Treatment Priority, and ranks the packages. `score` adds the
+   recommendations and writes the report. It runs offline. The same `requirements.txt`, baseline, configuration
+   and model version always give the same result.
 
 Refresh is manual, for example monthly. The target environment is defined in `config/target.json`.
 
@@ -100,6 +100,24 @@ raw data it is not rebuilt; a clean copy uses the committed file.
 Recommendations follow RISK_MODEL.md section 13. They are Review whenever the metadata gives no reliable fix,
 and they never edit the requirements file.
 
+## Report
+```
+python -m dependency_risk score                                  # requirements.txt, about 13 seconds
+python -m dependency_risk score --requirements other.txt --output data/results/other
+```
+
+The submitted results for `requirements.txt`: [report.md](data/results/report.md) and
+[report.json](data/results/report.json).
+
+One analysis is written in three forms:
+- `data/results/report.md`: overview, ranking of every package with raw and normalized signals, the top 10
+  recommendations with their evidence and alternatives, methodology and limits.
+- `data/results/report.json`: the complete analysis with values as computed: target, snapshot, ranking,
+  recommendations, alternatives and evidence. A missing value is `null`, never 0; `UNKNOWN` stays a status.
+- The terminal: a short summary, critical findings, the top 10 and the paths of both files.
+
+The report has no creation time, so the same inputs give the same bytes.
+
 `run_info.json` next to it records when and how long the last computation took. It is shown only if it
 belongs to the saved signals, and it never affects them.
 
@@ -108,7 +126,7 @@ belongs to the saved signals, and it never affects them.
 |---|---|---|
 | `data/prepared/snapshot/` | The active snapshot | Yes |
 | `data/prepared/processed/` | Signals, statistics and run info of the active snapshot | Signals and statistics; not `run_info.json` |
-| `data/results/` | Results per project (planned) | Not decided |
+| `data/results/` | `report.md` and `report.json` of `requirements.txt` | Yes, these two files only; other output is ignored |
 | `data/.cache/` | Raw responses, open and staged runs, trials, research archive | No |
 
 ## Documents

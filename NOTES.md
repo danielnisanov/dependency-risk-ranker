@@ -28,6 +28,8 @@ proposal does not make it mine.
 | 8 Risk model | Risk Score (RMS of three normalized signals, equal weights, 0 to 100), FULL / PARTIAL / UNAVAILABLE coverage, Treatment Priority. Experiment: mean against RMS. | Scores of the 40 equal the experiment exactly; ranking repeatable; 566 tests on Python 3.11 and 3.13; injected bugs caught |
 | 9 Recommendations | Decision order, evidence types and alternatives scored with the same model; recommendation texts (summary and description) from local raw data. Final review: simpler rules, vulnerability handling, priority-based comparison of alternatives. | 692 tests on Python 3.11 and 3.13; scores, ranking, findings, actions and data checksums unchanged; identical output on both Pythons, on repeated runs and from a clean copy without cache or network; 20 injected bugs caught |
 
+| 10 Report | `score` command: one analysis written as `report.md`, `report.json` and a terminal summary, in `data/results/` | 699 tests on Python 3.11 and 3.13; ranking, scores, findings and the 10 recommendations equal stage 9; identical bytes on both Pythons and on repeated runs; network and cache blocked |
+
 Code review by ChatGPT (stage 8), three changes to `scoring.py`, all accepted by me:
 - A partial score now also requires a normalized Distribution Status. Before, `NO_CANDIDATE` with no baseline
   statuses to place it against raised `TypeError`; it is now `UNAVAILABLE`. The extraction reports
@@ -301,6 +303,25 @@ strict standard-library phrase). They cannot reliably name a replacement X: the 
   `retrying` "Retain for now"; `enum34` "Review dependency necessity"; `mock` "Migrate to unittest.mock".
 - **Run time:** about 10.5 seconds for the 40 packages (14 earlier in the session, with a colder disk cache).
 
+### Stage 10 report
+- **My decisions:** Terminal + Markdown + JSON, for time, simplicity, readability and fit with the assignment;
+  no HTML, user interface, charts, server or new libraries. The report structure (overview, ranking, top 10,
+  methodology and limits) and its title come from my plan.
+- **Claude's decisions (to approve):** `recommendations.analyze` returns the full ranking and the
+  recommendations from one extraction, so no format computes anything again and the run takes about 13
+  seconds instead of two extractions; the JSON keeps each ranking entry as `scoring.assess` returns it, plus
+  the requirement, and the recommendations as they are; the report has no creation time, so it is
+  byte-identical for the same inputs; the shared caveat is
+  stated once above the recommendations instead of ten times; the Lag limit (nearly binary, glibc dependent),
+  an open question from stage 8, is stated in the report's limits.
+- **Reports in Git (my decision):** the assignment asks to submit the results for the original
+  `requirements.txt`, so `data/results/report.md` and `report.json` are committed; other output in
+  `data/results/` stays ignored. Claude had proposed keeping the whole folder ignored.
+- **Checks:** every package and recommendation appears in both files; Markdown and JSON agree; missing values
+  show as `n/a` and `null`; critical findings come first and are listed under "Needs immediate attention";
+  another requirements file works; the command works without raw data or network.
+- **Limits:** Markdown tables are wide; evidence quotes keep the package's own markup.
+
 ## Tried, not adopted
 - **Scoring experiment in the spike** (sample of 247): the mean of percentiles ranked `nose` 36th and `enum34` 23rd
   of 40; a rarity score (`-ln` of the share of the baseline that is at least as bad) ranked them 8th and 12th.
@@ -325,8 +346,6 @@ strict standard-library phrase). They cannot reliably name a replacement X: the 
   No snapshot selection.
 
 ## Open questions
-- Output format and report (stage 10). The report should show raw values next to scores
-  and state the near-binary behaviour of Lag and its glibc sensitivity.
 - How scoring treats a partial snapshot, beyond explicit approval and showing the coverage.
 - Whether the submitted `run_info.json` is committed.
 
@@ -357,5 +376,6 @@ Only real ones. Made by Claude in the desktop app unless stated otherwise.
 | Stage 9 review: the new clause rule split at the colon of a URL and lost the `urllib3-future` statement about `pycryptodome` | Claude, by comparing the new output with the previous one |
 | Stage 9 review: the first stricter name check forgot that requirement packages outside the baseline are also collected | A failing test |
 | Stage 9 acceptance: the new test class had the name of an existing one, so Python replaced it and its tests did not run | Claude, because the number of tests did not grow |
+| Stage 10: the first report text defined the signals and the percentile loosely ("days since the latest release", "share with a lower value") | Claude, by checking the text against RISK_MODEL.md before the tests |
 | Spike: unstated glibc 2.39, reference time before the download, two states mixed | Claude, when I asked for a detailed breakdown |
 | An early version of these notes credited me with a Claude proposal (Claude Code in VS Code) | Claude in the desktop app |
