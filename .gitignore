@@ -30,7 +30,7 @@ Thumbs.db
 data/.cache/
 # Run information changes with every run and stays local
 data/prepared/processed/run_info.json
-# Only the submitted report of requirements.txt is kept
+# Only the published report of requirements.txt is kept
 data/results/*
 !data/results/report.md
 !data/results/report.json

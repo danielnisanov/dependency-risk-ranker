@@ -37,8 +37,8 @@ cache or the network. Bugs were injected on purpose to confirm that the tests ca
 
 Risk here means the relative operational exposure of relying on a package in one target environment, according
 to its PyPI metadata. It is not a probability of failure or a measure of quality. I adopted Claude's proposed
-target environment of CPython 3.12.0 on Linux x86_64 with glibc 2.28, since the assignment specifies only
-Python 3.12 on Linux.
+target environment of CPython 3.12.0 on Linux x86_64 with glibc 2.28, since the
+requirement is only Python 3.12 on Linux.
 
 The model combines three signals — Environment Compatibility Lag, Project Release Age, and Distribution
 Status — normalized using strict empirical percentiles against the baseline and aggregated using RMS. Critical
