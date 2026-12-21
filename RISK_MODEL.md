@@ -162,7 +162,7 @@ Snapshot `20261125T141721Z`: 4,999 of 5,000 baseline packages and all 40 targets
 - Vulnerability data covers only the version PyPI describes. For an older requirement candidate the status is
   `UNKNOWN` (`futures`, `typing`), which is not "no vulnerabilities". An empty list is not proof of safety.
 - The Risk Score has no external validation: there are no data on real failures to calibrate it.
-- PyPI lists the `releases` key as deprecated. The assignment's endpoint still returns it, and we depend on it.
+- PyPI lists the `releases` key as deprecated. The `/pypi/<name>/json` endpoint still returns it, and we depend on it.
 
 ## 11. Normalization
 
@@ -250,7 +250,7 @@ party (`urllib3-future`).
 
 **Actions.** Upgrade, Pin, Remove, Replace, Review, Do nothing. Review means a problem or an uncertainty without a
 sufficient fix. Do nothing means no evidence justifies a change. Remove and Replace always need a check of
-imports and usage; nothing is changed automatically. The assignment names Upgrade, Pin, Replace and Do nothing.
+imports and usage; nothing is changed automatically. The basic actions are Upgrade, Pin, Replace and Do nothing.
 Remove and Review are added because the metadata often supports neither a version change nor an unreserved
 replacement, and a concrete "Migrate to unittest.mock" or "Evaluate replacing with X" is more useful and more
 honest than forcing one of the four.
